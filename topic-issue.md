@@ -17,7 +17,7 @@ Movie Recommender System
 - `nguyenthetai0012`
 - `transuong630-wed`
 - `NguyenThaiAn2810`
-- `Nguyen Thi Hong Ngoc`
+- `ngochongnguyen`
 
 ## Project title
 
