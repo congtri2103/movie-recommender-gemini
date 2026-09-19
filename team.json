@@ -1,0 +1,27 @@
+{
+  "course": "MAT1206E",
+  "group_name": "Movie Recommender System",
+  "founder": "nguyenthetai0012",
+  "members": [
+    {
+      "full_name": "Nguyễn Thế Tài",
+      "student_id": "23001926",
+      "github_username": "nguyenthetai0012"
+    },
+    {
+      "full_name": "Trần Thị Minh Sương",
+      "student_id": "23001924",
+      "github_username": "transuong630-wed"
+    },
+    {
+      "full_name": "Nguyễn Thái An",
+      "student_id": "23001820",
+      "github_username": "NguyenThaiAn2810"
+    },
+    {
+      "full_name": "Nguyễn Thị Hồng Ngọc",
+      "student_id": "23001910",
+      "github_username": "Nguyen Thi Hong Ngoc"
+    }
+  ]
+}
