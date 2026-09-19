@@ -53,7 +53,7 @@ No earlier recorded issue with the exact same dataset, evaluation scope, and com
 
 ## Exact proposal commit URL or complete SHA
 
-a621a076e07db82ec9bc75c44312679816f4e1cc
+https://github.com/VNU-HUS/vnu-hus-mat1206e-winter-2026-final-project-nguyenthetai0012/commit/e826f8e
 
 ## Group confirmations
 
