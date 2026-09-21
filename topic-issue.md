@@ -15,7 +15,7 @@ Movie Recommender System
 ## All member GitHub usernames
 
 - `nguyenthetai0012`
-- `transuong630-wed`
+- `transuong630-web`
 - `NguyenThaiAn2810`
 - `ngochongnguyen`
 
