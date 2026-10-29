@@ -24,8 +24,19 @@ We evaluate models across standard metrics including RMSE, MAE, execution speed,
 
 ```text
 .
+├── docs/                   # Contributions, AI usage, and external resources
+├── project/
+│   ├── configs/            # Shared experiment settings
+│   ├── src/                # Data loading, recommenders, metrics, and app code
+│   ├── tests/              # Checks for data, recommendations, and metrics
+│   └── README.md           # Setup and experiment/demo commands
 ├── proposal/
 │   └── proposal.md         # Detailed project proposal
+├── report/                 # Final report PDF
+├── slides/                 # Final presentation PDF
 ├── team.json               # Group membership details (Private)
 ├── topic-issue.md          # Public topic issue template
 └── README.md               # Project overview
+```
+
+See [`project/README.md`](./project/README.md) for the planned implementation layout and data-handling notes. Final report and presentation files will be added to `report/` and `slides/` when ready.
