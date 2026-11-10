@@ -9,19 +9,19 @@ Movie Recommendation System using Collaborative Filtering and Content-Based Filt
 ## Topic source
 
 <!-- BEGIN:TOPIC_SOURCE -->
-The group adapted the recommender systems topic from the course materials and defined its own comparative research questions using the public MovieLens 100k dataset.
+The group adapted the recommender systems topic from the course materials and defined its own comparative research questions using the public MovieLens 100K dataset.
 <!-- END:TOPIC_SOURCE -->
 
 ## Short class-visible summary
 
 <!-- BEGIN:PUBLIC_SUMMARY -->
-We will construct and compare Content-Based Filtering (TF-IDF & Cosine Similarity) and Collaborative Filtering (User/Item-based KNN & SVD) on the MovieLens 100k dataset. We will evaluate performance via RMSE, MAE, Precision@K, and execution latency, and showcase the recommendations through an interactive Streamlit application.
+We will compare a popularity baseline, Content-Based Filtering (TF-IDF on genres), User-KNN, Item-KNN, and SVD on MovieLens 100K. We will evaluate rating prediction with RMSE/MAE where applicable, Top-10 recommendations with Precision@10, and computational cost with training time and inference latency. A small cold-start experiment and a local Streamlit demo will illustrate the system.
 <!-- END:PUBLIC_SUMMARY -->
 
 ## Exact selected problem
 
 <!-- BEGIN:SELECTED_PROBLEM -->
-Evaluate and compare Content-Based Filtering vs. Collaborative Filtering on the MovieLens 100k dataset to determine their trade-offs regarding prediction accuracy (RMSE/MAE), computational efficiency, recommendation diversity, and resilience to the cold-start problem.
+Evaluate a popularity baseline, Content-Based Filtering, User-KNN, Item-KNN, and SVD on MovieLens 100K to compare rating prediction, Top-10 recommendation quality, computational efficiency, and behavior when users have limited rating history.
 <!-- END:SELECTED_PROBLEM -->
 
 ## Problem and motivation
@@ -33,16 +33,17 @@ Recommender systems are fundamental to modern digital platforms (Netflix, Amazon
 ## Student-defined scope and feasibility
 
 <!-- BEGIN:SCOPE_AND_FEASIBILITY -->
-The group will implement two core recommendation pipelines (Content-Based and Collaborative Filtering), conduct 5-fold cross-validation on MovieLens 100k, measure RMSE/MAE/latency, and deploy a local Streamlit web application. We will NOT attempt live real-time user tracking, deep learning/transformer architectures, or commercial production deployment. This scope is highly feasible within 3 weeks using standard Python libraries on standard CPU hardware.
+The group will implement a popularity baseline and four recommender methods (Content-Based, User-KNN, Item-KNN, and SVD), evaluate them on the five supplied MovieLens 100K train/test folds (u1-u5), and build a local Streamlit demo. The required comparison will use RMSE/MAE for rating-prediction methods, Precision@10, training time, and inference latency. A fixed small cold-start experiment will use 50 users with only five training ratings; diversity is optional. MovieLens 100K has no separate keywords field, so Content-Based features will use genres, with titles only as an optional extension. The project excludes live tracking, deep learning, cloud deployment, and extensive tuning.
 <!-- END:SCOPE_AND_FEASIBILITY -->
 
 ## Planned approach or method
 
 <!-- BEGIN:PLANNED_METHOD -->
-1. **Content-Based Filtering**: Construct movie feature vectors from genres and keywords using TF-IDF, then compute item-item similarity using Cosine Similarity.
-2. **Collaborative Filtering**: Implement User-Based / Item-Based KNN and Singular Value Decomposition (SVD) matrix factorization on user ratings.
-3. **Evaluation**: Split data into train/test sets using 5-fold cross-validation. Calculate RMSE, MAE, and inference speed for each algorithm.
-4. **Demonstration**: Build a Streamlit app allowing users to input a movie title or user ID and view top-K movie recommendations.
+1. **Baseline**: Rank movies by popularity using training-fold data; include global-mean and user-mean rating baselines as references.
+2. **Content-Based Filtering**: Build TF-IDF feature vectors from the 19 movie genres and use cosine similarity. Titles may be added only if the genre version is complete. Do not describe genre or title as keywords.
+3. **Collaborative Filtering**: Use a consistent library/API for User-KNN, Item-KNN, and SVD. Prefer scikit-surprise if it installs in a clean environment; if installation fails, decide on a NumPy/SciPy alternative by 12 November.
+4. **Evaluation**: Use supplied folds u1-u5 (ui.base for training, ui.test for testing). Report RMSE/MAE for CB, KNN, and SVD; Precision@10 for ranked lists; training time and recommendation latency separately. Run one fixed cold-start experiment on 50 users with five training ratings. Never tune on test results.
+5. **Demonstration**: Build a local Streamlit app with user-based Top-10 recommendations and a similar-movies view.
 <!-- END:PLANNED_METHOD -->
 
 ## Data, tools, papers, and existing projects
@@ -56,17 +57,18 @@ The group will implement two core recommendation pipelines (Content-Based and Co
 ## Expected output or demonstration
 
 <!-- BEGIN:EXPECTED_OUTPUT -->
-1. Cleaned, reproducible Jupyter / Colab notebooks for data processing, training, and evaluation.
-2. A comparison report/table comparing algorithms on RMSE, MAE, training time, and prediction latency.
-3. An interactive Streamlit web dashboard displaying real-time recommendations and top-K prediction results.
+1. Reproducible scripts for loading the data, running all five folds, and exporting per-fold and summary CSV results.
+2. A comparison report/table and charts using actual run results for RMSE, MAE, Precision@10, training time, latency, and the small cold-start experiment.
+3. A local Streamlit demo with user recommendations and similar-movie lookup, plus a PDF report and PDF slides.
 <!-- END:EXPECTED_OUTPUT -->
 
 ## Milestones
 
 <!-- BEGIN:MILESTONES -->
-1. **Week 1**: Download and preprocess MovieLens 100k dataset. Implement baseline Content-Based Filtering model (TF-IDF + Cosine Similarity).
-2. **Week 2**: Implement Collaborative Filtering models (KNN & SVD). Run 5-fold cross-validation and collect RMSE/MAE metrics.
-3. **Week 3**: Build the Streamlit demo web interface, perform final code cleanup, draft the project report, and prepare presentation slides.
+1. **10-13 November**: Agree on shared API and evaluation protocol; finish repository setup, loader, folds, and baselines; produce first versions of CB, KNN, SVD, and app skeleton.
+2. **14-15 November**: Integrate all five methods, run the first fold and then all five folds, and collect preliminary CSV results.
+3. **16 November**: Freeze features and parameters. **17 November**: produce final CSV results and connect the demo to trained models.
+4. **18-21 November**: Write and review the report/slides, verify README from a clean environment, rehearse the demo, and submit by Saturday evening as an internal target. The official deadline recorded by the group is 23:59 on 22 November 2026; confirm the latest course notice.
 <!-- END:MILESTONES -->
 
 ## References

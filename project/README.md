@@ -1,38 +1,28 @@
 # Project implementation
 
-This directory will hold the reproducible experiment pipeline and local Streamlit demonstration. The repository is currently a skeleton; the commands below will be added after implementation and dependency choices are settled.
-
-## Current working scope
-
-The group plans to compare these five approaches:
-
-1. Popularity baseline, ranked by the number of ratings in the training fold.
-2. Content-based filtering using TF-IDF genre features and cosine similarity. Movie titles may be added if the genre-based version is complete; MovieLens 100K has no separate keywords field.
-3. User-based KNN using an existing library.
-4. Item-based KNN using an existing library.
-5. SVD using an existing library.
-
-The local Streamlit demo is planned to provide user-based Top-10 recommendations and a separate similar-movies view. Hybrid recommendation, extensive parameter tuning, online deployment, and a more elaborate interface are outside the current required scope.
-
-## Evaluation plan
-
-- Use the supplied MovieLens 100K folds `u1` through `u5`; for fold `ui`, train on `ui.base` and evaluate on `ui.test`.
-- Keep the training and test protocol, recommendation candidates, and relevance rule consistent across methods. Do not use test results to select parameters.
-- Fit rating-derived statistics, user profiles, model parameters, and learned feature transformations using the training fold only. Test ratings are reserved for evaluation.
-- For Top-10 evaluation, exclude movies rated by that user in the training fold. Treat a test rating of at least 4 as relevant, and report how many users qualify (at least one relevant test item).
-- Report Precision@10 for ranked lists. State how the per-user values are averaged and document the limitation that unobserved movies do not have known relevance labels.
-- Report RMSE and MAE only for methods that produce rating predictions. Before implementation, specify how the popularity baseline and content-based scores become rating predictions if the group intends to include them in those metrics; a ranking score alone is not a predicted rating.
-- Measure training time and time to produce recommendations separately, using the same machine and measurement procedure. Do not include model training in recommendation latency.
-- Save per-fold results and report the mean and standard deviation. Populate result tables only with values from actual runs.
-
-## Data and reproducibility
-
-Download MovieLens 100K locally and follow its usage conditions. Do not commit the dataset. Record the source and download instructions in [`../docs/EXTERNAL_RESOURCES.md`](../docs/EXTERNAL_RESOURCES.md), and keep local data out of Git. Store shared settings such as fold names, relevance threshold, `top_k`, and random seed in `configs/`; do not store private machine-specific paths.
+This folder contains the reproducible MovieLens 100K experiment pipeline and local Streamlit demo. The detailed team ownership and schedule are in the repository [README](../README.md).
 
 ## Planned layout
 
-- `src/`: data loading, baseline, content-based and collaborative recommenders, metrics, and demo code.
-- `configs/`: shared experiment settings.
-- `tests/`: checks for data loading, candidate filtering, metrics, and basic recommendation behavior.
+- `src/`: data loader, popularity and mean baselines, Content-Based, User-KNN, Item-KNN, SVD, metrics, evaluation runner, and app.
+- `configs/default.yaml`: folds, fixed model settings, seed, relevance threshold, and Top-K. Do not store machine-specific paths.
+- `tests/`: loader/split checks, metric hand calculations, candidate filtering, and recommender sanity checks.
+- `results/`: generated per-fold and summary CSVs and charts; do not fabricate results.
 
-Document installation, data setup, evaluation, and Streamlit commands here once the code and dependencies are available.
+## Data and folds
+
+Download MovieLens 100K locally. Do not commit the dataset. Use `u1` through `u5`, training on each `ui.base` and evaluating once on the matching `ui.test`. The 19 genre flags are the initial Content-Based features; MovieLens 100K has no separate keywords field. Title features are optional after the genre model works.
+
+## Shared evaluation protocol
+
+- Every method uses the same fold and candidate catalog; exclude items rated by a user in that fold's training data.
+- Precision@10 considers test ratings of at least 4 relevant. Evaluate users with training history and at least one relevant test item; report eligible and excluded counts. Unrated test-catalog movies are treated as non-relevant for this offline estimate.
+- Compute RMSE/MAE for CB, KNN, and SVD rating predictions. Include global-mean and user-mean references; popularity is a ranking baseline.
+- Fit profiles and models on training data only. Shared fallback: user training mean, else global training mean, clipped to [1, 5]; report fallback counts.
+- Keep one fixed configuration and seed per model. Never choose parameters using test results.
+- Measure training time separately from recommendation latency. Latency covers candidate filtering, scoring, and Top-10 sorting after fit; report median over repeated requests for the same fixed user set and machine.
+- Cold-start: for 50 fixed users, retain only five ratings in each training fold and measure Precision@10. Diversity is optional.
+
+## Demo and run commands
+
+The local Streamlit app will provide user-based Top-10 recommendations and a similar-movies view. Add exact installation, data setup, evaluation, test, and app commands here once implementation and dependency versions are settled. Verify them from a clean virtual environment before submission.
