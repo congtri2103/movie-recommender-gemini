@@ -66,6 +66,12 @@ class SVDRecommender(Recommender):
         return float(self.mu + algo.bu[u] + algo.bi[i] + algo.qi[i] @ algo.pu[u])
 
     def _score(self, user_id: int, candidate_ids: np.ndarray) -> np.ndarray:
+        """Raw (unclipped) SVD scores so estimates above 5 keep their order.
+
+        Only predict() clips to [rating_min, rating_max]. Unknown users score
+        fallback_rating for every candidate; movies unseen in training score the
+        user's fallback_rating.
+        """
         fallback = self.fallback_rating(user_id)
         u = self.user_index.get(user_id)
         if u is None:
@@ -73,8 +79,7 @@ class SVDRecommender(Recommender):
         rows = np.array([self.catalog_row[int(m)] for m in candidate_ids], dtype=np.int64)
         scores = (self.mu + self.algo.bu[u] + self.catalog_bias[rows]
                   + self.catalog_factors[rows] @ self.algo.pu[u])
-        scores = np.where(np.isnan(scores), fallback, scores)
-        return np.clip(scores, self.rating_min, self.rating_max)
+        return np.where(np.isnan(scores), fallback, scores)
 
     def similar_items(self, movie_id: int, k: int = 10) -> list[tuple[int, float]]:
         """Cosine similarity between learned item factors (training movies only)."""

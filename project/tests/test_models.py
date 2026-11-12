@@ -175,7 +175,30 @@ def test_svd_from_config_is_deterministic_and_uses_fallback(data):
     assert a.fallback_count == 2
     recs = a.recommend(1, k=10)
     assert {m for m, _ in recs} == {2, 4, 5}
-    assert all(a.predict(1, m) == pytest.approx(s) for m, s in recs)
+    # Ranking scores are unclipped; predict() is their clipped value.
+    assert all(a.predict(1, m) == pytest.approx(a.clip(s)) for m, s in recs)
+
+
+def test_svd_ranking_keeps_order_above_rating_max(data):
+    model = build_model("svd", load_config()).fit(*data)
+    # Force raw estimates above 5 for movies 2 and 4, with movie 4 higher.
+    for movie_id, bias in ((2, 10.0), (4, 20.0)):
+        model.algo.bi[model.item_index[movie_id]] = bias
+        model.catalog_bias[model.catalog_row[movie_id]] = bias
+
+    recs = model.recommend(1, k=10)
+    assert [m for m, _ in recs] == [4, 2, 5]  # by raw score, not by movie ID
+    scores = dict(recs)
+    assert scores[4] > scores[2] > 5.0
+    assert scores[5] == pytest.approx(model.fallback_rating(1))  # unseen movie -> user mean
+    assert model.predict(1, 2) == model.predict(1, 4) == 5.0  # predict still clips
+
+
+def test_svd_unknown_user_ranks_by_movie_id_with_fallback(data):
+    model = build_model("svd", load_config()).fit(*data)
+    recs = model.recommend(99, k=3)
+    assert [m for m, _ in recs] == [1, 2, 3]
+    assert all(s == pytest.approx(train_mean(data)) for _, s in recs)
 
 
 def train_mean(data):
