@@ -25,6 +25,8 @@ Download MovieLens 100K locally. Do not commit the dataset. Use `u1` through `u5
 
 ## Setup
 
+Use Python 3.11.9 64-bit (the team's chosen version). Example on Windows: `py -3.11 -m venv .venv` (the `.venv/` folder is ignored by `.gitignore`). If the py launcher is not found, run the python.exe of Python 3.11.9 directly, e.g. `C:\Users\<your-name>\AppData\Local\Programs\Python\Python311\python.exe -m venv .venv`
+
 ```bash
 python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
