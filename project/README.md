@@ -65,6 +65,11 @@ The base class provides, identically for every method:
 - `recommend(user_id, k=10, seen=None)`: returns `[(movie_id, score), ...]` over the catalog minus the user's training-rated movies, ordered by score descending, then movie ID ascending.
 - `build_model(name, config)`: creates a registered model with its fixed parameters, rating bounds, and seed from the config.
 
+## Implemented models
+
+- `content_based` (`src/content_based.py`): TF-IDF over the 19 genre flags (optionally plus title words), cosine similarity. Ratings are estimated as the user's training mean plus the similarity-weighted, mean-centred ratings of the `k` most content-similar movies the user rated; ranking uses the same estimate. `similar_items` returns genre-cosine neighbours.
+- `svd` (`src/svd.py`): biased SVD from scikit-surprise with the config's fixed factors, epochs, learning rate, regularisation, and seed. Users or movies absent from the training fold use the shared fallback. `similar_items` uses cosine similarity of learned item factors.
+
 ## Demo and run commands
 
 The local Streamlit app will provide user-based Top-10 recommendations and a similar-movies view. Add exact installation, data setup, evaluation, test, and app commands here once implementation and dependency versions are settled. Verify them from a clean virtual environment before submission.

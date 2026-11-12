@@ -28,6 +28,7 @@ models:
   content_based:
     features: genres            # genres | genres+title (title is an optional extension)
     tfidf_norm: l2
+    k: 40                       # most content-similar rated movies used per estimate
   user_knn:
     k: 40
     min_k: 1

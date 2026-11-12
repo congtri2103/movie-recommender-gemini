@@ -8,8 +8,7 @@ matplotlib>=3.8,<4
 streamlit>=1.32,<2
 pytest>=8,<9
 
-# User-KNN / Item-KNN / SVD backend: scikit-surprise is preferred if it installs
-# cleanly (it needs a C compiler on some platforms and may lag behind NumPy 2).
+# Collaborative-filtering backend (SVD; preferred for User-KNN/Item-KNN too).
 # 12 Nov 2026: 1.1.5 installed from a wheel and ran SVD/KNNBasic on Windows,
-# Python 3.12, NumPy 2.5. The KNN owner confirms the choice; uncomment then.
-# scikit-surprise>=1.1.5,<2
+# Python 3.12, NumPy 2.5.
+scikit-surprise>=1.1.5,<2
