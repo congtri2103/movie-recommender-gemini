@@ -29,15 +29,15 @@ Adapted from course recommendation system materials and the public MovieLens dat
 
 ## Exact selected problem
 
-Compare Content-Based Filtering (using TF-IDF and Cosine Similarity) and Collaborative Filtering (using SVD / KNN) on the MovieLens 100k dataset in terms of recommendation accuracy (RMSE/MAE), execution time, and ability to handle the cold-start problem.
+Compare a popularity baseline, Content-Based Filtering (TF-IDF on genres), User-KNN, Item-KNN, and SVD on MovieLens 100K using rating prediction (RMSE/MAE where applicable), Precision@10, training time, inference latency, and a small cold-start experiment.
 
 ## Class-visible summary
 
-We will build and compare two recommendation approaches (Content-Based and Collaborative Filtering) on the MovieLens dataset. We will measure recommendation quality using standard metrics (RMSE, Precision@K), compare execution speed, and demonstrate the results via an interactive web interface.
+We will compare five ranking approaches on MovieLens 100K: a popularity baseline, Content-Based Filtering, User-KNN, Item-KNN, and SVD. We will report RMSE/MAE for rating-prediction methods, Precision@10, training time, inference latency, and a small cold-start experiment, then demonstrate recommendations in a local Streamlit app.
 
 ## Student-defined scope and feasibility
 
-We will implement two filtering models, evaluate them on the MovieLens 100k dataset using standard cross-validation, and build a simple Web UI using Streamlit. We will not build a full production pipeline, deploy a live streaming platform, or process real-time user clickstream logs. The scope is feasible for a 3-week project using Python, Scikit-learn, and Streamlit.
+We will use the five supplied MovieLens 100K folds (u1-u5), one fixed configuration per method, and a common evaluation protocol. Content-Based features will use genres because the dataset has no separate keywords field; titles are optional. We will not build a production service, live tracking, or extensive tuning. The local Streamlit demo will show user recommendations and similar movies.
 
 ## Planned method, data, tools, and sources
 
@@ -45,7 +45,7 @@ MovieLens 100k dataset, Python 3, Pandas, NumPy, Scikit-learn, Surprise / SciPy 
 
 ## Expected output or demonstration
 
-An interactive Streamlit web dashboard where users can select a movie or user ID to view personalized recommendations, accompanied by reproducible evaluation scripts and comparative performance charts (RMSE/MAE).
+Reproducible scripts and per-fold CSV results, comparative charts and a report, a local Streamlit demo with user recommendations and similar-movie lookup, plus final report and slides as PDFs.
 
 ## Relationship to existing recorded problems
 
