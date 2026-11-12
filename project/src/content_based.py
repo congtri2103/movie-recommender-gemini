@@ -1,15 +1,26 @@
 """Content-Based Filtering: TF-IDF on MovieLens genre flags and cosine similarity.
 
-Each movie is a TF-IDF vector over its 19 genre flags (optionally concatenated
-with TF-IDF over title words). Rating prediction is an item-neighbourhood
-estimate using *content* similarity instead of co-rating similarity:
+Each movie i is a TF-IDF vector v_i over its 19 genre flags (optionally
+concatenated with TF-IDF over title words). Ranking and rating prediction are
+two independent paths; ``predict`` is never used for ranking.
+
+Ranking (``recommend``): user profile from the training fold only,
+
+    p_u = L2-normalise( sum_j (r_uj - 3) * v_j )      over movies j rated by u,
+
+falling back to p_u = L2-normalise( sum_j v_j ) when the weighted sum is the
+zero vector (e.g. every rating is 3). The score is cosine(p_u, v_i) with v_i
+L2-normalised. Users without training ratings score 0 for every movie, so ties
+resolve by ascending movie ID.
+
+Rating prediction (``predict``): content item-neighbourhood estimate,
 
     r_hat(u, i) = mean_u + sum_j sim(i, j) * (r_uj - mean_u) / sum_j sim(i, j)
 
 where j ranges over the ``k`` training-rated movies of user u most similar to i
-(sim > 0). If no rated movie shares any feature with i, the shared fallback is
-used. Ranking uses the same estimate, so RMSE/MAE and Precision@10 describe one
-model. MovieLens 100K has no keyword field; genres and titles are not keywords.
+(sim > 0, ties by ascending movie ID). If no rated movie shares any feature with
+i, the shared fallback is used (clipped, counted in ``fallback_count``).
+MovieLens 100K has no keyword field; genres and titles are not keywords.
 """
 
 from __future__ import annotations
@@ -41,6 +52,8 @@ def _clean_title(title: str) -> str:
 class ContentBased(Recommender):
     name = "content_based"
     supports_rating_prediction = True
+    #: Neutral rating subtracted when building ranking profiles (r_uj - 3).
+    PROFILE_PIVOT = 3.0
 
     def __init__(self, features: str = "genres", tfidf_norm: str = "l2", k: int | None = 40,
                  genre_columns: list[str] | None = None, **kwargs):
@@ -78,6 +91,21 @@ class ContentBased(Recommender):
             rows = np.array([self.index_of[int(m)] for m in group["movie_id"]], dtype=np.int64)
             deviations = group["rating"].to_numpy(dtype=float) - self.user_means[user_id]
             self.history[int(user_id)] = (rows, deviations)
+
+        # Ranking path: L2-normalised item vectors and per-user profiles.
+        self.rank_vectors = normalize(features, norm="l2")
+        user_ids = np.array(sorted(self.history), dtype=np.int64)
+        self.profile_row = {int(u): r for r, u in enumerate(user_ids)}
+        user_pos = train["user_id"].map(self.profile_row).to_numpy(dtype=np.int64)
+        item_pos = train["movie_id"].map(self.index_of).to_numpy(dtype=np.int64)
+        shape = (user_ids.size, self.catalog.size)
+        weights = train["rating"].to_numpy(dtype=float) - self.PROFILE_PIVOT
+        weighted = sparse.csr_matrix((weights, (user_pos, item_pos)), shape=shape) @ self.rank_vectors
+        unweighted = sparse.csr_matrix((np.ones(len(train)), (user_pos, item_pos)), shape=shape) @ self.rank_vectors
+        profiles = weighted.toarray()
+        zero = ~np.any(profiles != 0, axis=1)
+        profiles[zero] = unweighted[np.flatnonzero(zero)].toarray()
+        self.user_profiles = normalize(profiles, norm="l2")  # all-zero rows stay zero
 
     # --------------------------------------------------------------- estimates
     def _estimate(self, user_id: int, target_rows: np.ndarray) -> np.ndarray:
@@ -126,10 +154,15 @@ class ContentBased(Recommender):
         return np.clip(out, self.rating_min, self.rating_max)
 
     def _score(self, user_id: int, candidate_ids: np.ndarray) -> np.ndarray:
+        """Ranking score cosine(p_u, v_i); independent of predict()."""
+        profile_row = self.profile_row.get(user_id)
+        if profile_row is None:
+            return np.zeros(candidate_ids.shape)
         rows = np.array([self.index_of[int(m)] for m in candidate_ids], dtype=np.int64)
-        scores = self._estimate(user_id, rows)
-        return np.clip(np.where(np.isnan(scores), self.fallback_rating(user_id), scores),
-                       self.rating_min, self.rating_max)
+        scores = np.asarray(self.rank_vectors[rows] @ self.user_profiles[profile_row]).ravel()
+        # All-zero genre vectors (or profiles) stay zero after L2 normalisation, so
+        # their cosine is 0; the guard keeps any undefined value at 0, never NaN.
+        return np.nan_to_num(scores, nan=0.0, posinf=0.0, neginf=0.0)
 
     # ------------------------------------------------------------------- demo
     def similar_items(self, movie_id: int, k: int = 10) -> list[tuple[int, float]]:

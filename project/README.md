@@ -67,7 +67,10 @@ The base class provides, identically for every method:
 
 ## Implemented models
 
-- `content_based` (`src/content_based.py`): TF-IDF over the 19 genre flags (optionally plus title words), cosine similarity. Ratings are estimated as the user's training mean plus the similarity-weighted, mean-centred ratings of the `k` most content-similar movies the user rated; ranking uses the same estimate. `similar_items` returns genre-cosine neighbours.
+- `content_based` (`src/content_based.py`): each movie is an L2-normalised TF-IDF vector `v_i` over the 19 genre flags (optionally plus title words). Ranking and rating prediction are two independent paths; `predict` is not used for ranking.
+  - **Ranking (`recommend`)**: score = cosine(`p_u`, `v_i`), where `p_u` is the L2-normalised `Σ_j (r_uj − 3)·v_j` over the user's training ratings. If that sum is the zero vector (for example, every rating is 3), `p_u` uses `Σ_j v_j` instead. Users without training ratings score 0 for every movie, so the list is ordered by ascending movie ID.
+  - **Rating prediction (`predict`)**: the user's training mean plus the similarity-weighted, mean-centred ratings of up to `k` (= 40) rated movies most similar to the target (similarity > 0, ties by ascending movie ID). When no rated movie shares a feature, the shared fallback is used (clipped to [1, 5] and counted in `fallback_count`).
+  - `similar_items` returns genre-cosine neighbours.
 - `svd` (`src/svd.py`): biased SVD from scikit-surprise with the config's fixed factors, epochs, learning rate, regularisation, and seed. Users or movies absent from the training fold use the shared fallback. `similar_items` uses cosine similarity of learned item factors.
 
 ## Demo and run commands
