@@ -10,6 +10,5 @@ pytest==8.4.2
 
 # User-KNN / Item-KNN / SVD backend: scikit-surprise is preferred if it installs
 # cleanly (it needs a C compiler on some platforms and may lag behind NumPy 2).
-# 12 Nov 2026: 1.1.5 installed from a wheel and ran SVD/KNNBasic on Windows,
-# Python 3.12, NumPy 2.5. The KNN owner confirms the choice; uncomment then.
+# 12 Nov 2026: scikit-surprise 1.1.5 installed from a prebuilt cp311 wheel on Windows with Python 3.11.9 and the versions pinned above; the SVD and Content-Based tests passed. The KNN owner confirms the choice; uncomment then.
 # scikit-surprise==1.1.5
