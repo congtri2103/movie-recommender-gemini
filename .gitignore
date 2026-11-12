@@ -1,0 +1,52 @@
+# MovieLens data must be downloaded locally and never committed.
+data/
+ml-100k/
+ml-100k.zip
+*.zip
+u.data
+u.item
+u.user
+u.genre
+u.occupation
+u.info
+u*.base
+u*.test
+ua.*
+ub.*
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Streamlit local secrets
+.streamlit/secrets.toml
+
+# LaTeX build artifacts (keep the .tex sources and final PDFs)
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+*.nav
+*.snm
+*.vrb
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
