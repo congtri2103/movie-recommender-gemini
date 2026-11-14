@@ -1,14 +1,14 @@
-# Python 3.10+ (tested with 3.12). Install with: pip install -r requirements.txt
-numpy>=1.26,<3
-pandas>=2.1,<3
-scipy>=1.11,<2
-scikit-learn>=1.4,<2
-PyYAML>=6.0,<7
-matplotlib>=3.8,<4
-streamlit>=1.32,<2
-pytest>=8,<9
+# Python 3.11.9 64-bit (team version). Versions below are pinned to the set verified on 3.11.9 (12 Nov 2026). Install in a venv: pip install -r requirements.txt
+numpy==2.4.6
+pandas==2.3.3
+scipy==1.17.1
+scikit-learn==1.9.1
+PyYAML==6.0.3
+matplotlib==3.11.2
+streamlit==1.67.0
+pytest==8.4.2
 
-# Collaborative-filtering backend (SVD; preferred for User-KNN/Item-KNN too).
-# 12 Nov 2026: 1.1.5 installed from a wheel and ran SVD/KNNBasic on Windows,
-# Python 3.12, NumPy 2.5.
-scikit-surprise>=1.1.5,<2
+# User-KNN / Item-KNN / SVD backend: scikit-surprise is preferred if it installs
+# cleanly (it needs a C compiler on some platforms and may lag behind NumPy 2).
+# 12 Nov 2026: scikit-surprise 1.1.5 installed from a prebuilt cp311 wheel on Windows with Python 3.11.9 and the versions pinned above; the SVD and Content-Based tests passed. Enabled because the SVD model needs it; the KNN models may use it too, which is not decided yet.
+scikit-surprise==1.1.5

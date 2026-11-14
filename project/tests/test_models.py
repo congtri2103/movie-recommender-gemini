@@ -162,6 +162,13 @@ def test_content_based_title_features(data):
         ContentBased(features="keywords")
 
 
+def test_content_based_from_config_via_build_model(data):
+    model = build_model("content_based", load_config()).fit(*data)
+    assert isinstance(model, ContentBased)
+    assert model.k == 40
+    assert model.features == "genres"
+
+
 def test_svd_from_config_is_deterministic_and_uses_fallback(data):
     config = load_config()
     a = build_model("svd", config).fit(*data)

@@ -60,6 +60,7 @@ class Recommender(ABC):
         if "movie_id" not in movies.columns:
             raise ValueError("movies must have a movie_id column")
 
+        self._is_fitted = False
         self.catalog = np.sort(movies["movie_id"].to_numpy(dtype=np.int64))
         self.titles = dict(zip(movies["movie_id"].astype(int), movies.get("title", movies["movie_id"])))
         self.seen_by_user = train.groupby("user_id")["movie_id"].agg(set).to_dict()

@@ -64,6 +64,37 @@ def test_fallback_is_user_mean_then_global_mean_and_counted(data):
     assert model.fallback_count == 2
 
 
+class FailOnSecondFitModel(ConstantModel):
+    """Fits normally the first time, then raises from _fit on the second call."""
+
+    name = "fail_on_second_fit_test"
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.fit_calls = 0
+
+    def _fit(self, train, movies):
+        self.fit_calls += 1
+        if self.fit_calls == 2:
+            raise ValueError("simulated training failure")
+
+
+def test_failed_refit_leaves_model_unfitted(data):
+    model = FailOnSecondFitModel(scores={30: 4.0}).fit(*data)
+    assert model._is_fitted is True
+    assert model.recommend(1, k=1) == [(30, 4.0)]
+
+    new_train = pd.DataFrame({"user_id": [3], "movie_id": [40], "rating": [4.0]})
+    with pytest.raises(ValueError, match="simulated training failure"):
+        model.fit(new_train, data[1])
+
+    with pytest.raises(RuntimeError):
+        model.predict(1, 30)
+    with pytest.raises(RuntimeError):
+        model.recommend(1)
+    assert model._is_fitted is False
+
+
 def test_top_k_puts_nan_last():
     ranked = top_k(np.array([3, 1, 2]), np.array([np.nan, 1.0, 1.0]), 3)
     assert [m for m, _ in ranked] == [1, 2, 3]
