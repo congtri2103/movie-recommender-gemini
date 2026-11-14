@@ -23,6 +23,50 @@ Download MovieLens 100K locally. Do not commit the dataset. Use `u1` through `u5
 - Measure training time separately from recommendation latency. Latency covers candidate filtering, scoring, and Top-10 sorting after fit; report median over repeated requests for the same fixed user set and machine.
 - Cold-start: for 50 fixed users, retain only five ratings in each training fold and measure Precision@10. Diversity is optional.
 
+## Setup
+
+Use Python 3.11.9 64-bit (the team's chosen version). Example on Windows: `py -3.11 -m venv .venv` (the `.venv/` folder is ignored by `.gitignore`). If the py launcher is not found, run the python.exe of Python 3.11.9 directly, e.g. `C:\Users\<your-name>\AppData\Local\Programs\Python\Python311\python.exe -m venv .venv`
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+pytest -q project/tests
+```
+
+## Shared recommender API
+
+All methods subclass `Recommender` in `src/recommender.py` and register themselves so the runner and demo can build them by name from `configs/default.yaml`:
+
+```python
+from recommender import Recommender, register
+
+@register
+class ItemKNN(Recommender):
+    name = "item_knn"                    # must match the key under `models:` in the config
+    supports_rating_prediction = True    # False for ranking-only models (popularity)
+
+    def __init__(self, k=40, min_k=1, similarity="cosine", **kwargs):
+        super().__init__(**kwargs)       # rating_min, rating_max, seed
+        self.k, self.min_k, self.similarity = k, min_k, similarity
+
+    def _fit(self, train, movies):       # train fold only
+        ...
+
+    def _predict(self, user_id, movie_id):
+        return estimate_or_None          # None -> shared fallback (counted)
+
+    # Optional: def _score(self, user_id, candidate_ids) -> np.ndarray  (fast ranking)
+    # Optional: def similar_items(self, movie_id, k=10) -> [(movie_id, score)]  (demo)
+```
+
+The base class provides, identically for every method:
+
+- `fit(train, movies)`: stores the sorted catalog, `seen_by_user`, `global_mean`, `user_means`, then calls `_fit`.
+- `predict(user_id, movie_id)`: model estimate, otherwise the shared fallback (user training mean → global training mean), clipped to [1, 5]; `fallback_count` records how often the fallback was used (`reset_fallback_count()` before each test pass).
+- `recommend(user_id, k=10, seen=None)`: returns `[(movie_id, score), ...]` over the catalog minus the user's training-rated movies, ordered by score descending, then movie ID ascending.
+- `build_model(name, config)`: creates a registered model with its fixed parameters, rating bounds, and seed from the config.
+
 ## Demo and run commands
 
 The local Streamlit app will provide user-based Top-10 recommendations and a similar-movies view. Add exact installation, data setup, evaluation, test, and app commands here once implementation and dependency versions are settled. Verify them from a clean virtual environment before submission.
