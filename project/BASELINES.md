@@ -1,15 +1,27 @@
 # Baseline evaluation
 
-Install Python 3.10 or newer and pandas. Download and extract MovieLens 100K locally as described in `docs/EXTERNAL_RESOURCES.md` in the repository root. Do not commit the dataset.
+Install the pinned dependencies from the repository root with `python -m pip install -r requirements.txt`. Obtain MovieLens 100K locally as described in `docs/EXTERNAL_RESOURCES.md`; do not commit it.
 
-Run the evaluation from the repository root, substituting the directory containing `u1.base` and `u.item`:
+Run from the repository root, choosing a new output directory so existing CSVs are not overwritten:
 
 ```bash
-python project/src/run_eval.py --data-dir /path/to/ml-100k --output-dir /path/to/results
+python project/src/run_eval.py --data-dir /path/to/ml-100k --output-dir /path/to/new-results --models popularity global_mean user_mean
 ```
 
-The loader and validation modules are supplied by the data-loader branch (PR #2). Each fold uses its supplied training and test files. Popularity counts ratings in train, removes the target user's train-rated movies, and sorts ties by movie ID. Precision@10 uses a denominator of 10 even when fewer than ten items are returned. Eligible users have a training history and a test rating of at least 4; test-unrated movies are treated as non-relevant, an offline approximation.
+The runner reads the shared settings from `project/configs/default.yaml`; pass `--config path/to/config.yaml` for another fixed configuration. Each fold fits separately on its base file. Popularity ranks by training rating counts; global and user mean predict ratings and rank candidates by their predictions. The shared API excludes training-rated movies, breaks ties by movie ID, and handles unknown users using the training global mean.
 
-Global and user mean baselines are evaluated on rating prediction with RMSE and MAE. The user mean falls back to the global train mean for unseen users. A separate popularity fit time covers creation of the ranking and seen-item lookup. Recommendation latency includes seen lookup, filtering, and returning the top 10, but does not include loading data or metric calculation. For each fold, latency is measured three times for each of the first 50 user IDs present in train across all folds. The reported latency is the median over all these measurements pooled together, on the machine running the experiment. Timings depend on machine and implementation; compare methods using the same measurement setup.
+Precision@k uses the configured threshold and a denominator of k even if fewer results are returned. Eligible users have training history and a relevant test item; unrated test-catalog movies are treated as non-relevant, an offline approximation. RMSE and MAE are omitted for ranking-only popularity. Fallback counts refer to rating predictions on test, not recommendation requests.
 
-`baseline_per_fold.csv` contains the individual fold results, and `baseline_summary.csv` reports the mean and sample standard deviation for each numeric field. Outputs are generated artifacts, not fixed reference results.
+Fit time is measured separately. Recommendation latency includes candidate filtering, scoring, and sorting after fit. For each fold, the reported median pools all repeated requests over the same fixed users present in every training fold. Settings for the number of users and repeats come from config. Timing depends on hardware and implementation.
+
+`baseline_per_fold.csv` has one row per model and fold. `baseline_summary.csv` has one row per model with mean and sample standard deviation for each numeric field. These are generated files; existing files with those names in the output directory are overwritten.
+
+Additional implementations can be loaded with `--model-module module_name` (repeat for multiple modules) and selected with `--models name`; the module must register the model and its settings must exist in the config. CB, SVD, and KNN are not implemented by this runner.
+
+To run the synthetic tests without MovieLens:
+
+```bash
+python -m pytest project/tests/test_recommender.py project/tests/test_baseline_runner.py
+```
+
+Validation diagnostics currently count relevant test users at rating >= 4 independently of the configured ranking threshold; the reported precision and eligible/excluded counts use the configured threshold.
