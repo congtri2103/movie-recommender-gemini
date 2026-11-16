@@ -1,0 +1,18 @@
+Lệnh chạy: python project/src/run_cold_start.py --data-dir project/data/ml-100k
+
+Fold 1 Cold-Start Precision@10 | Pop: 0.1780 | UserKNN: 0.0000 | ItemKNN: 0.0100
+
+Fold 2 Cold-Start Precision@10 | Pop: 0.0920 | UserKNN: 0.0020 | ItemKNN: 0.0120
+
+Fold 3 Cold-Start Precision@10 | Pop: 0.0396 | UserKNN: 0.0021 | ItemKNN: 0.0021
+
+Fold 4 Cold-Start Precision@10 | Pop: 0.0413 | UserKNN: 0.0000 | ItemKNN: 0.0000
+
+Fold 5 Cold-Start Precision@10 | Pop: 0.0429 | UserKNN: 0.0000 | ItemKNN: 0.0000
+
+--- TỔNG KẾT 5 FOLDS (COLD START) ---
+                         mean_precision@10
+eligible_cold_users              47.200000
+popularity_precision@10           0.078749
+user_knn_precision@10             0.000817
+item_knn_precision@10             0.004817
