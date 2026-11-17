@@ -1,7 +1,7 @@
 import argparse
 import sys
+import random
 from pathlib import Path
-
 import pandas as pd
 
 HERE = Path(__file__).resolve().parent
@@ -10,64 +10,78 @@ sys.path.insert(0, str(HERE))
 from data import load_fold
 from metrics import precision_at_k
 from baselines import PopularityBaseline
-from knn import UserKNN, ItemKNN
+from recommender import build_model
+from config import load_config
+import knn
+
+# Import Content-Based
+try:
+    import content_based
+except ImportError:
+    pass
 
 
-def apply_cold_start(train: pd.DataFrame, cold_users: set[int], keep_n: int = 5) -> pd.DataFrame:
-    """Giữ nguyên các user bình thường, chỉ cắt giảm rating của cold_users."""
+def apply_cold_start(train: pd.DataFrame, cold_users: set[int], keep_n: int, seed: int) -> pd.DataFrame:
+    """Lấy mẫu ngẫu nhiên (sample) theo seed, tránh lỗi lệch mẫu của head(5)."""
     mask = train['user_id'].isin(cold_users)
     normal_data = train[~mask]
-    cold_data = train[mask].groupby('user_id').head(keep_n)
+    cold_data = train[mask].groupby('user_id').sample(n=keep_n, random_state=seed)
     return pd.concat([normal_data, cold_data]).reset_index(drop=True)
 
 
 def evaluate_cold_start(data_dir: Path, output_dir: Path):
+    config = load_config()
+
+    # Lấy các thiết lập từ config
+    seed = config.get("seed", 42)
+    keep_n = config.get("cold_start_keep_n", 5)  # Hoặc tùy cấu trúc file default.yaml của nhóm
+    num_users = config.get("cold_start_users", 50)
+    k_recs = config.get("k_recommendations", 10)
+    threshold = config.get("relevant_threshold", 4.0)
+
     folds = [load_fold(data_dir, fold) for fold in range(1, 6)]
 
-    # 1. Chọn 50 user cố định xuất hiện trong tất cả các tập train
+    # Chọn ngẫu nhiên 50 user bằng Seed
     common_users = set.intersection(*(set(train.user_id) for train, _, _ in folds))
-    cold_users = set(sorted(common_users)[:50])
+    rng = random.Random(seed)
+    cold_users = set(rng.sample(sorted(common_users), min(num_users, len(common_users))))
 
     records = []
-
     for fold, (train, test, movies) in enumerate(folds, 1):
-        # 2. Rút gọn tập train cho thí nghiệm cold-start
-        train_cold = apply_cold_start(train, cold_users, keep_n=5)
-
-        # 3. Lọc danh sách relevant items trong tập test chỉ cho cold_users
-        test_relevant = test.loc[test.rating >= 4].groupby("user_id").movie_id.apply(set).to_dict()
+        train_cold = apply_cold_start(train, cold_users, keep_n=keep_n, seed=seed)
+        test_relevant = test.loc[test.rating >= threshold].groupby("user_id").movie_id.apply(set).to_dict()
         eligible_users = [u for u in cold_users if test_relevant.get(u)]
 
-        # 4. Khởi tạo và huấn luyện các mô hình
+        # Khởi tạo mô hình
         models = {
             "popularity": PopularityBaseline().fit(train_cold, movies),
-            "user_knn": UserKNN().fit(train_cold, movies),
-            "item_knn": ItemKNN().fit(train_cold, movies)
+            "user_knn": build_model("user_knn", config).fit(train_cold, movies),
+            "item_knn": build_model("item_knn", config).fit(train_cold, movies)
         }
 
-        # 5. Đánh giá Precision@10
-        fold_results = {"fold": fold, "eligible_cold_users": len(eligible_users)}
+        # add thêm CB
+        try:
+            models["content_based"] = build_model("content_based", config).fit(train_cold, movies)
+        except KeyError:
+            pass
 
+        fold_results = {"fold": fold, "eligible_cold_users": len(eligible_users)}
         for model_name, model in models.items():
             p_values = []
             for user_id in eligible_users:
-                recs = model.recommend(int(user_id), k=10)
-                p_values.append(precision_at_k([x[0] for x in recs], test_relevant[user_id], 10))
-
-            fold_results[f"{model_name}_precision@10"] = sum(p_values) / len(p_values) if p_values else float("nan")
+                recs = model.recommend(int(user_id), k=k_recs)
+                p_values.append(precision_at_k([x[0] for x in recs], test_relevant[user_id], k_recs))
+            fold_results[f"{model_name}_precision@{k_recs}"] = sum(p_values) / len(p_values) if p_values else float(
+                "nan")
 
         records.append(fold_results)
-        print(f"Fold {fold} Cold-Start Precision@10 | "
-              f"Pop: {fold_results['popularity_precision@10']:.4f} | "
-              f"UserKNN: {fold_results['user_knn_precision@10']:.4f} | "
-              f"ItemKNN: {fold_results['item_knn_precision@10']:.4f}")
+        print(
+            f"Fold {fold} Cold-Start Precision@{k_recs} | Pop: {fold_results.get(f'popularity_precision@{k_recs}', 0):.4f} | UserKNN: {fold_results.get(f'user_knn_precision@{k_recs}', 0):.4f}")
 
-    # 6. Tổng hợp và lưu kết quả
     output_dir.mkdir(parents=True, exist_ok=True)
     df_results = pd.DataFrame(records)
     df_results.to_csv(output_dir / "cold_start_results.csv", index=False)
-
-    summary = df_results.drop(columns=["fold"]).mean().to_frame("mean_precision@10")
+    summary = df_results.drop(columns=["fold"]).mean().to_frame(f"mean_precision@{k_recs}")
     print("\n--- TỔNG KẾT 5 FOLDS (COLD START) ---")
     print(summary)
 
@@ -77,5 +91,4 @@ if __name__ == "__main__":
     parser.add_argument("--data-dir", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, default=HERE.parent / "results")
     args = parser.parse_args()
-
     evaluate_cold_start(args.data_dir, args.output_dir)
