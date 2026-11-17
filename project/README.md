@@ -74,6 +74,15 @@ The base class provides, identically for every method:
   - **Rating prediction (`predict`)**: the user's training mean plus the similarity-weighted, mean-centred ratings of up to `k` (= 40) rated movies most similar to the target (similarity > 0, ties by ascending movie ID). When no rated movie shares a feature, the shared fallback is used (clipped to [1, 5] and counted in `fallback_count`).
   - `similar_items` returns genre-cosine neighbours.
 - `svd` (`src/svd.py`): biased SVD from scikit-surprise with the config's fixed factors, epochs, learning rate, regularisation, and seed. Users or movies absent from the training fold use the shared fallback. Movies not seen in the training fold receive a ranking score equal to the user's training mean (the shared fallback). `similar_items` uses cosine similarity of learned item factors.
+- `user_knn` and `item_knn` (`src/knn.py`): scikit-surprise `KNNWithMeans` with the config's similarity (`cosine`), `k` (= 40), and `min_k` (= 1); `user_knn` compares users and `item_knn` compares movies, both over the training fold only.
+  - **Rating prediction (`predict`)**: the target user's (User-KNN) or movie's (Item-KNN) training mean plus the similarity-weighted, mean-centred ratings of up to `k` neighbours with positive similarity; with fewer than `min_k` such neighbours, only that mean. Users or movies absent from the training fold use the shared fallback (counted in `fallback_count`). Estimates are clipped to [1, 5].
+  - **Ranking (`recommend`)**: score = the raw (unclipped) estimate from the model; estimates are clipped to [1, 5] only in `predict`. Movies absent from the training fold score the user's training mean (the shared fallback); a user absent from the training fold scores the global training mean for every movie, so the list is ordered by ascending movie ID. Ranking does not add to `fallback_count`.
+  - `similar_items`: `item_knn` returns the other training movies ordered by item–item similarity (ties by ascending movie ID) and raises `KeyError` for a movie not in the training fold; `user_knn` does not provide it (`NotImplementedError`).
+- Cold-start experiment (`src/run_cold_start.py`): selects `cold_start.n_users` users present in the training set of every fold listed in `folds` with `seed`, keeps `cold_start.ratings_kept` randomly sampled training ratings for each (other users unchanged), fits `popularity`, `content_based`, `user_knn`, and `item_knn` on that reduced fold, and reports Precision@`ranking.top_k` (relevant: test rating ≥ `ranking.relevance_threshold`) for selected users with at least one relevant test movie. All four models are required: if one is not registered or fails to build or fit, the script stops with the model name and cause (non-zero exit) and writes no CSV. Settings come from `configs/default.yaml` (or `--config`); results are written to `cold_start_results.csv` in the output directory:
+
+  ```bash
+  python project/src/run_cold_start.py --data-dir path/to/ml-100k --output-dir path/to/output
+  ```
 
 ## Demo and run commands
 
