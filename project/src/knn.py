@@ -1,7 +1,10 @@
+import math
+
 import numpy as np
 import pandas as pd
 from surprise import Dataset, Reader, KNNWithMeans
-from recommender import Recommender, register
+from surprise.prediction_algorithms.predictions import PredictionImpossible
+from recommender import Recommender, register, top_k
 
 
 class BaseSurpriseKNN(Recommender):
@@ -29,16 +32,34 @@ class BaseSurpriseKNN(Recommender):
         self.model.fit(trainset)
 
     def _predict(self, user_id: int, movie_id: int) -> float | None:
+        """Raw (unclipped) KNNWithMeans estimate; only the base predict() clips."""
         try:
             uid = self.model.trainset.to_inner_uid(int(user_id))
             iid = self.model.trainset.to_inner_iid(int(movie_id))
         except ValueError:
             return None  # Kích hoạt fallback chung
 
-        pred = self.model.predict(uid=user_id, iid=movie_id)
-        if pred.details.get('was_impossible', False):
+        # Use estimate() on inner ids, not model.predict(), which clips to the rating scale.
+        try:
+            est = self.model.estimate(uid, iid)
+        except PredictionImpossible:
             return None
-        return pred.est
+        if isinstance(est, tuple):
+            est = est[0]
+        return float(est)
+
+    def _score(self, user_id: int, candidate_ids: np.ndarray) -> np.ndarray:
+        """Raw (unclipped) scores so estimates above rating_max keep their order (same rule as SVD).
+
+        Candidates without a model estimate (unknown user or movie) score fallback_rating(user_id).
+        Ranking does not count fallbacks; fallback_count reflects predict() calls only.
+        """
+        fallback = self.fallback_rating(user_id)
+        scores = np.empty(len(candidate_ids), dtype=float)
+        for row, movie_id in enumerate(candidate_ids):
+            value = self._predict(int(user_id), int(movie_id))
+            scores[row] = fallback if value is None or not math.isfinite(value) else value
+        return scores
 
 
 @register
@@ -81,17 +102,15 @@ class ItemKNN(BaseSurpriseKNN):
     def similar_items(self, movie_id: int, k: int = 10):
         """Lấy danh sách các phim tương tự phục vụ demo."""
         self._check_fitted()
+        trainset = self.model.trainset
         try:
-            inner_id = self.model.trainset.to_inner_iid(int(movie_id))
+            inner_id = trainset.to_inner_iid(int(movie_id))
         except ValueError:
+            raise KeyError(f"movie {movie_id} is not in the training fold") from None
+
+        # Rank every other training movie by item-item similarity; top_k breaks ties by ascending movie ID.
+        others = np.array([i for i in trainset.all_items() if i != inner_id], dtype=np.int64)
+        if others.size == 0:
             return []
-
-        # Lấy danh sách ID láng giềng
-        inner_neighbors = self.model.get_neighbors(inner_id, k=k)
-        res = []
-        for n_iid in inner_neighbors:
-            raw_id = self.model.trainset.to_raw_iid(n_iid)
-            score = self.model.sim[inner_id, n_iid]
-            res.append((int(raw_id), float(score)))
-
-        return sorted(res, key=lambda x: (-x[1], x[0]))
+        raw_ids = np.array([int(trainset.to_raw_iid(i)) for i in others], dtype=np.int64)
+        return top_k(raw_ids, np.asarray(self.model.sim[inner_id, others], dtype=float), k)

@@ -32,12 +32,12 @@ def apply_cold_start(train: pd.DataFrame, cold_users: set[int], keep_n: int, see
 def evaluate_cold_start(data_dir: Path, output_dir: Path):
     config = load_config()
 
-    # Lấy các thiết lập từ config
-    seed = config.get("seed", 42)
-    keep_n = config.get("cold_start_keep_n", 5)  # Hoặc tùy cấu trúc file default.yaml của nhóm
-    num_users = config.get("cold_start_users", 50)
-    k_recs = config.get("k_recommendations", 10)
-    threshold = config.get("relevant_threshold", 4.0)
+    # Fixed settings from the shared config (configs/default.yaml); a missing key raises KeyError.
+    seed = config["seed"]
+    keep_n = config["cold_start"]["ratings_kept"]
+    num_users = config["cold_start"]["n_users"]
+    k_recs = config["ranking"]["top_k"]
+    threshold = config["ranking"]["relevance_threshold"]
 
     folds = [load_fold(data_dir, fold) for fold in range(1, 6)]
 
@@ -75,8 +75,11 @@ def evaluate_cold_start(data_dir: Path, output_dir: Path):
                 "nan")
 
         records.append(fold_results)
-        print(
-            f"Fold {fold} Cold-Start Precision@{k_recs} | Pop: {fold_results.get(f'popularity_precision@{k_recs}', 0):.4f} | UserKNN: {fold_results.get(f'user_knn_precision@{k_recs}', 0):.4f}")
+        # Print every evaluated model (popularity, content_based, user_knn, item_knn).
+        scores = " | ".join(f"{name}: {fold_results[f'{name}_precision@{k_recs}']:.4f}"
+                            for name in ("popularity", "content_based", "user_knn", "item_knn")
+                            if f"{name}_precision@{k_recs}" in fold_results)
+        print(f"Fold {fold} Cold-Start Precision@{k_recs} | {scores}")
 
     output_dir.mkdir(parents=True, exist_ok=True)
     df_results = pd.DataFrame(records)
