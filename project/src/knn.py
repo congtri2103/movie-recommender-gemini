@@ -9,7 +9,7 @@ class BaseSurpriseKNN(Recommender):
     supports_rating_prediction = True
 
     def __init__(self, rating_min=1.0, rating_max=5.0, seed=None, k=40, min_k=1, similarity=None, **kwargs):
-        super().__init__(rating_min, rating_max, seed)
+        super().__init__(rating_min=rating_min, rating_max=rating_max, seed=seed)
         self.k = k
         self.min_k = min_k
         self.sim_options = similarity or {}
@@ -47,8 +47,17 @@ class UserKNN(BaseSurpriseKNN):
     name = "user_knn"
 
     def __init__(self, rating_min=1.0, rating_max=5.0, seed=None, k=40, min_k=1, similarity=None, **kwargs):
-        opts = similarity or {'name': 'cosine', 'user_based': True}
-        super().__init__(rating_min, rating_max, seed, k, min_k, opts, **kwargs)
+        # Kiểm tra nếu similarity là string (do config.yaml định nghĩa) thì chuyển thành dict
+        if isinstance(similarity, str):
+            opts = {'name': similarity, 'user_based': True}
+        elif isinstance(similarity, dict):
+            opts = similarity.copy()
+            opts['user_based'] = True
+        else:
+            opts = {'name': 'cosine', 'user_based': True}
+
+        super().__init__(rating_min=rating_min, rating_max=rating_max, seed=seed, k=k, min_k=min_k, similarity=opts,
+                         **kwargs)
 
 
 @register
@@ -57,8 +66,17 @@ class ItemKNN(BaseSurpriseKNN):
     name = "item_knn"
 
     def __init__(self, rating_min=1.0, rating_max=5.0, seed=None, k=40, min_k=1, similarity=None, **kwargs):
-        opts = similarity or {'name': 'cosine', 'user_based': False}
-        super().__init__(rating_min, rating_max, seed, k, min_k, opts, **kwargs)
+        # Kiểm tra nếu similarity là string thì chuyển thành dict
+        if isinstance(similarity, str):
+            opts = {'name': similarity, 'user_based': False}
+        elif isinstance(similarity, dict):
+            opts = similarity.copy()
+            opts['user_based'] = False
+        else:
+            opts = {'name': 'cosine', 'user_based': False}
+
+        super().__init__(rating_min=rating_min, rating_max=rating_max, seed=seed, k=k, min_k=min_k, similarity=opts,
+                         **kwargs)
 
     def similar_items(self, movie_id: int, k: int = 10):
         """Lấy danh sách các phim tương tự phục vụ demo."""
