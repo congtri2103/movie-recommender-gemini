@@ -52,9 +52,9 @@ class UserKNN(BaseSurpriseKNN):
     """Mô hình User-based Collaborative Filtering."""
     name = "user_knn"
 
-    def __init__(self, rating_min=1.0, rating_max=5.0, seed=None, k=40, min_k=1, sim_options=None):
-        opts = sim_options or {'name': 'cosine', 'user_based': True}
-        super().__init__(rating_min, rating_max, seed, k, min_k, opts)
+    def __init__(self, rating_min=1.0, rating_max=5.0, seed=None, k=40, min_k=1, similarity=None, **kwargs):
+        sim_opts = similarity or {'name': 'cosine', 'user_based': True}
+        super().__init__(rating_min, rating_max, seed, k, min_k, sim_opts)
 
 
 @register
