@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 import sys
 
 import pandas as pd
@@ -22,11 +22,11 @@ import svd
 
 st.set_page_config(
     page_title="Movie Recommender",
-    page_icon="ðŸŽ¬",
+    page_icon="🎬",
     layout="wide",
 )
 
-st.title("ðŸŽ¬ Movie Recommender System")
+st.title("🎬 Movie Recommender System")
 st.write("Explore movie recommendations using five recommendation methods.")
 
 MODEL_LABELS = {
@@ -75,7 +75,7 @@ st.sidebar.header("Settings")
 
 data_dir = st.sidebar.text_input(
     "MovieLens data directory",
-    value="data/ml-100k",
+    value="ml-100k",
 )
 
 if not (Path(data_dir) / "u.data").is_file() or not (
@@ -199,3 +199,4 @@ if st.button("Find similar movies"):
 
 st.divider()
 st.caption("Movie Recommender System | MovieLens 100K")
+
