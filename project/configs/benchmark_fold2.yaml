@@ -1,0 +1,45 @@
+# Shared experiment settings. Do not put machine-specific paths here;
+# pass the MovieLens directory on the command line (--data-dir).
+# Settings are fixed before evaluation and must never be tuned on test results.
+
+seed: 42
+folds: [2]          # u1..u5: train on u{n}.base, test on u{n}.test
+
+rating:
+  min: 1.0
+  max: 5.0
+
+ranking:
+  top_k: 10
+  relevance_threshold: 4.0      # test rating >= 4 counts as relevant
+
+latency:
+  n_users: 50                   # first N user IDs present in train of every fold
+  repeats: 3                    # median over repeated post-fit requests
+
+cold_start:
+  n_users: 50                   # fixed users, selected with `seed`
+  ratings_kept: 5               # training ratings retained per selected user
+
+models:
+  popularity: {}
+  global_mean: {}
+  user_mean: {}
+  content_based:
+    features: genres            # genres | genres+title (title is an optional extension)
+    tfidf_norm: l2
+    k: 40                       # most content-similar rated movies used per estimate
+  user_knn:
+    k: 40
+    min_k: 1
+    similarity: cosine
+  item_knn:
+    k: 40
+    min_k: 1
+    similarity: cosine
+  svd:
+    n_factors: 100
+    n_epochs: 20
+    lr_all: 0.005
+    reg_all: 0.02
+

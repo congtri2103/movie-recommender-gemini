@@ -48,6 +48,7 @@ class BaseSurpriseKNN(Recommender):
             est = est[0]
         return float(est)
 
+<<<<<<< HEAD
     def _score(self, user_id: int, candidate_ids: np.ndarray) -> np.ndarray:
         """Raw (unclipped) scores so estimates above rating_max keep their order (same rule as SVD).
 
@@ -62,6 +63,91 @@ class BaseSurpriseKNN(Recommender):
         return scores
 
 
+=======
+
+    def _estimate_inner_fast(self, uid: int, iid: int) -> float:
+        """Fast equivalent of Surprise KNNWithMeans.estimate()."""
+        model = self.model
+
+        if not (model.trainset.knows_user(uid) and model.trainset.knows_item(iid)):
+            raise PredictionImpossible("User and/or item is unknown.")
+
+        x, y = model.switch(uid, iid)
+        neighbors = model.yr[y]
+
+        if not neighbors:
+            return float(model.means[x])
+
+        neighbor_ids = np.fromiter(
+            (neighbor_id for neighbor_id, _ in neighbors),
+            dtype=np.int64,
+            count=len(neighbors),
+        )
+        ratings = np.fromiter(
+            (rating for _, rating in neighbors),
+            dtype=float,
+            count=len(neighbors),
+        )
+
+        similarities = model.sim[x, neighbor_ids]
+        order = np.argsort(-similarities, kind="stable")[:model.k]
+
+        estimate = model.means[x]
+        sum_sim = 0.0
+        sum_ratings = 0.0
+        actual_k = 0
+
+        for index in order:
+            similarity = similarities[index]
+            if similarity > 0:
+                neighbor_id = neighbor_ids[index]
+                rating = ratings[index]
+                sum_sim += similarity
+                sum_ratings += similarity * (
+                    rating - model.means[neighbor_id]
+                )
+                actual_k += 1
+
+        if actual_k < model.min_k:
+            sum_ratings = 0.0
+
+        if sum_sim != 0:
+            estimate += sum_ratings / sum_sim
+
+        return float(estimate)
+
+    def _score(self, user_id: int, candidate_ids: np.ndarray) -> np.ndarray:
+        """Return raw KNN scores while preserving fallback behavior."""
+        fallback = self.fallback_rating(user_id)
+        scores = np.full(len(candidate_ids), fallback, dtype=float)
+
+        if "estimate" in self.model.__dict__:
+            for row, movie_id in enumerate(candidate_ids):
+                value = self._predict(int(user_id), int(movie_id))
+                if value is not None and math.isfinite(value):
+                    scores[row] = value
+            return scores
+
+        try:
+            uid = self.model.trainset.to_inner_uid(int(user_id))
+        except ValueError:
+            return scores
+
+        for row, movie_id in enumerate(candidate_ids):
+            try:
+                iid = self.model.trainset.to_inner_iid(int(movie_id))
+                value = self._estimate_inner_fast(uid, iid)
+            except (ValueError, PredictionImpossible):
+                continue
+
+            if math.isfinite(value):
+                scores[row] = value
+
+        return scores
+
+
+
+>>>>>>> feature/demo
 @register
 class UserKNN(BaseSurpriseKNN):
     """Mô hình User-based Collaborative Filtering."""

@@ -50,3 +50,7 @@ env/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local evaluation results
+/cold_start*_results/
+/evaluation_results*/
