@@ -48,22 +48,6 @@ class BaseSurpriseKNN(Recommender):
             est = est[0]
         return float(est)
 
-<<<<<<< HEAD
-    def _score(self, user_id: int, candidate_ids: np.ndarray) -> np.ndarray:
-        """Raw (unclipped) scores so estimates above rating_max keep their order (same rule as SVD).
-
-        Candidates without a model estimate (unknown user or movie) score fallback_rating(user_id).
-        Ranking does not count fallbacks; fallback_count reflects predict() calls only.
-        """
-        fallback = self.fallback_rating(user_id)
-        scores = np.empty(len(candidate_ids), dtype=float)
-        for row, movie_id in enumerate(candidate_ids):
-            value = self._predict(int(user_id), int(movie_id))
-            scores[row] = fallback if value is None or not math.isfinite(value) else value
-        return scores
-
-
-=======
 
     def _estimate_inner_fast(self, uid: int, iid: int) -> float:
         """Fast equivalent of Surprise KNNWithMeans.estimate()."""
@@ -147,7 +131,6 @@ class BaseSurpriseKNN(Recommender):
 
 
 
->>>>>>> feature/demo
 @register
 class UserKNN(BaseSurpriseKNN):
     """Mô hình User-based Collaborative Filtering."""
