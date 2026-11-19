@@ -1,15 +1,19 @@
 % Mục 5. Triển khai và khả năng tái tạo
 % Phụ trách: Ngọc (demo, cấu trúc repo, hướng dẫn chạy và tái tạo; thư mục figures/)
 % Nguồn: report/main-vi.tex (transuong630-web, PR #9), dòng 118–126.
-% TODO(Ngọc): nội dung dưới đây viết khi repo mới có baseline; cần cập nhật theo cài đặt hiện tại
-% (đủ mô hình, lệnh run_eval.py/run_cold_start.py trong project/results/official/RUN_INFO.md, demo Streamlit,
-% môi trường đã chốt trong requirements.txt). Hình đặt trong report/figures/.
+% TODO(Ngọc): viết lại mục này theo cài đặt hiện tại: đủ mô hình, lệnh run_eval.py/run_cold_start.py trong
+% project/results/official/RUN_INFO.md, demo Streamlit (project/README.md, mục Demo), môi trường trong requirements.txt.
+% Hình đặt trong report/figures/.
+% TODO(Ngọc): lệnh trong khối mã đang có hai dấu gạch chéo ngược ở cuối dòng (sai); khi viết lại dùng ^ cho cmd
+% hoặc dấu ` cho PowerShell, và ghi PYTHONIOENCODING=utf-8 khi ghi log cold-start ra file trên Windows.
+% Nội dung cũ (lỗi thời, không hiển thị):
+% Phần mã hiện có gồm nạp MovieLens folds, kiểm tra chất lượng dữ liệu, baseline phổ biến, baseline điểm trung bình, các metric và runner đánh giá baseline. Dữ liệu MovieLens cần được tải riêng và không được commit vào repo. Runner được thiết kế để gọi từ thư mục gốc của repo với đường dẫn tới thư mục dữ liệu:
+%
+% \begin{verbatim}
+% python project/src/run_eval.py --data-dir /path/to/ml-100k \\
+%   --output-dir project/results
+% \end{verbatim}
+%
+% Trên Windows, thay \texttt{/path/to/ml-100k} bằng đường dẫn thực tế tới thư mục chứa \texttt{u1.base}--\texttt{u5.test} và \texttt{u.item}. Khi chạy thành công, runner dự kiến tạo \texttt{baseline\_per\_fold.csv} và \texttt{baseline\_summary.csv}. Các lệnh cài đặt và phiên bản thư viện cuối cùng cần được bổ sung khi môi trường thực nghiệm được chốt.
 \section{Triển khai và khả năng tái tạo}
-Phần mã hiện có gồm nạp MovieLens folds, kiểm tra chất lượng dữ liệu, baseline phổ biến, baseline điểm trung bình, các metric và runner đánh giá baseline. Dữ liệu MovieLens cần được tải riêng và không được commit vào repo. Runner được thiết kế để gọi từ thư mục gốc của repo với đường dẫn tới thư mục dữ liệu:
-
-\begin{verbatim}
-python project/src/run_eval.py --data-dir /path/to/ml-100k \\
-  --output-dir project/results
-\end{verbatim}
-
-Trên Windows, thay \texttt{/path/to/ml-100k} bằng đường dẫn thực tế tới thư mục chứa \texttt{u1.base}--\texttt{u5.test} và \texttt{u.item}. Khi chạy thành công, runner dự kiến tạo \texttt{baseline\_per\_fold.csv} và \texttt{baseline\_summary.csv}. Các lệnh cài đặt và phiên bản thư viện cuối cùng cần được bổ sung khi môi trường thực nghiệm được chốt.
+\dangviet{Ngọc}

@@ -55,6 +55,9 @@
 
 \begin{document}
 
+% Bìa đánh số kiểu chữ (anchor "page.a") để hyperref không tạo hai anchor "page.1";
+% \pagenumbering{arabic} sau bìa đặt lại số trang về 1.
+\pagenumbering{alph}
 \begin{titlepage}
   \centering
   {\Large Đại học Quốc gia Hà Nội\\
@@ -73,12 +76,14 @@
   \end{tabular}
   \vfill
 \end{titlepage}
+\pagenumbering{arabic}
 
 \section*{Thành viên nhóm}
 \addcontentsline{toc}{section}{Thành viên nhóm}
 % Họ tên, mã sinh viên và tên GitHub lấy từ team.json của repo. Mỗi người tự điền cột "Đóng góp chính".
 
-\begin{longtable}{@{}P{0.20\textwidth}P{0.27\textwidth}P{0.17\textwidth}P{0.27\textwidth}@{}}
+% Cột GitHub dùng \small và rộng hơn (0.22, lấy 0.02 từ cột họ tên) để tên GitHub dài không gây Overfull.
+\begin{longtable}{@{}>{\small\raggedright\arraybackslash}p{0.22\textwidth}P{0.25\textwidth}P{0.17\textwidth}P{0.27\textwidth}@{}}
 \toprule
 \textbf{Tên GitHub} & \textbf{Họ tên chính thức} &
 \textbf{Mã sinh viên} & \textbf{Đóng góp chính} \\
