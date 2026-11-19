@@ -1,0 +1,16 @@
+% Mục 4.3. Các phương pháp (tiêu đề; mỗi người viết trong file con của mình)
+% Phụ trách: Sương (Popularity, baseline), Tài (Content-Based, SVD), An (User-KNN, Item-KNN)
+% Nguồn: report/main-vi.tex (transuong630-web, PR #9), dòng 108–111.
+% Thân gốc (dòng 109–111) đã lỗi thời: viết khi repo mới có hai baseline và nói Content-Based, User-KNN,
+% Item-KNN, SVD "chưa có triển khai". Nay cả năm phương pháp và các baseline đã có trong project/src và
+% đã chạy chính thức, nên thân mục được thay bằng placeholder cho từng người. Nội dung gốc giữ ở dưới dạng
+% chú thích để tham khảo.
+%
+% Nội dung gốc (lỗi thời, không hiển thị):
+% Tại thời điểm soạn bản này, repo có mã cho hai baseline tham chiếu. \textit{Popularity baseline} xếp hạng phim theo số lượt đánh giá trong tập train, loại phim người dùng đã đánh giá và xử lý đồng hạng theo mã phim tăng dần. \textit{Mean-rating baseline} dự đoán trung bình điểm của người dùng trên train; nếu người dùng không có trong train thì dùng trung bình toàn cục của train.
+% 
+% Content-Based, User-KNN, Item-KNN và SVD có trong đề xuất của nhóm nhưng chưa có triển khai trong các tệp mã hiện được lưu trong repo tại thời điểm soạn. Vì vậy, bản báo cáo này chưa mô tả chúng như các phương pháp đã chạy và chưa đưa ra kết quả cho các phương pháp đó.
+\subsection{Các phương pháp}
+\input{sections/04-3-1-baseline}
+\input{sections/04-3-2-cb-svd}
+\input{sections/04-3-3-knn}

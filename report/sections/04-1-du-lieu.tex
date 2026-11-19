@@ -1,0 +1,9 @@
+% Mục 4.1. Dữ liệu
+% Phụ trách: Sương
+% Nguồn: report/main-vi.tex (transuong630-web, PR #9), dòng 98–101.
+% TODO(Sương): câu cuối đoạn 2 hẹn bổ sung số bản ghi/người dùng/phim; có thể lấy từ cột chẩn đoán trong
+% project/results/official/baseline_per_fold.csv.
+\subsection{Dữ liệu}
+Nhóm chọn MovieLens 100K do bộ dữ liệu cung cấp các đánh giá phim cùng thông tin thể loại, phù hợp để khảo sát cả phương pháp dựa trên nội dung lẫn phương pháp cộng tác. Mỗi bản ghi đánh giá gồm mã người dùng, mã phim, điểm đánh giá và dấu thời gian. Tệp thông tin phim cung cấp mã phim, tiêu đề và 19 cờ thể loại; phiên bản Content-Based ban đầu trong đề xuất dự kiến sử dụng các cờ thể loại. MovieLens 100K không có trường từ khóa riêng.
+
+Thiết kế đánh giá sử dụng năm fold có sẵn u1--u5: với mỗi fold, tệp \texttt{u\textit{n}.base} làm dữ liệu huấn luyện và \texttt{u\textit{n}.test} tương ứng làm dữ liệu kiểm tra. Mã nạp dữ liệu trong dự án đọc các tệp này cùng \texttt{u.item}, kiểm tra mã phim có trong danh mục và trả về dữ liệu riêng cho từng fold. Số lượng bản ghi, người dùng và phim thực tế sẽ được bổ sung sau khi chạy kiểm tra trên bộ dữ liệu đã tải.

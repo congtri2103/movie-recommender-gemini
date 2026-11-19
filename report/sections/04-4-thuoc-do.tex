@@ -1,0 +1,9 @@
+% Mục 4.4. Thước đo
+% Phụ trách: Sương
+% Nguồn: report/main-vi.tex (transuong630-web, PR #9), dòng 113–116.
+% TODO(Sương): câu cuối đoạn 2 ("Các con số này chưa được đưa vào báo cáo vì repo hiện chưa có file kết quả")
+% đã lỗi thời: kết quả chính thức nằm trong project/results/official.
+\subsection{Thước đo}
+Mã dự án hiện có các hàm tính RMSE và MAE cho dự đoán điểm, cùng Precision@K cho danh sách gợi ý. Protocol đặt \(K=10\) và dùng điểm test từ 4 trở lên để xác định phim liên quan. Precision@10 chia số phim liên quan xuất hiện trong danh sách đề xuất cho 10.
+
+Runner baseline được viết để ghi kết quả từng fold và tổng hợp trung bình cùng độ lệch chuẩn qua năm fold. Runner đo riêng thời gian khớp baseline phổ biến và độ trễ gợi ý trung vị qua các yêu cầu lặp lại cho một tập người dùng cố định. Các con số này chưa được đưa vào báo cáo vì repo hiện chưa có file kết quả sinh ra từ lần chạy.
