@@ -10,98 +10,168 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 import make_report_tables as mrt  # noqa: E402
 
 MODELS = mrt.MODEL_ORDER
+FOLDS = [1, 2, 3, 4, 5]
+# Offsets around a base value over five folds: mean = base, sample std = sqrt(0.001 / 4) = 0.015811...
+OFFSETS = [-0.02, -0.01, 0.0, 0.01, 0.02]
+OUTPUTS = ["cold_start.tex", "quality.tex", "timing.tex"]
 
 
-def write_results(tmp_path, models=MODELS, folds=(1, 2), cold_models=("popularity", "content_based",
-                                                                      "user_knn", "item_knn")):
-    tmp_path.mkdir(parents=True, exist_ok=True)
+def summarise(per_fold: pd.DataFrame) -> pd.DataFrame:
+    """The summary run_eval.py writes: groupby model, mean and sample std of every numeric column."""
+    stats = per_fold.drop(columns=["fold", "quality_check"]).groupby("model").agg(["mean", "std"])
+    stats.columns = [f"{metric}_{stat}" for metric, stat in stats.columns]
+    return stats.reset_index()
+
+
+def make_inputs():
     rows = []
-    for i, model in enumerate(models):
-        rows.append({
-            "model": model,
-            "rmse_mean": float("nan") if model == "popularity" else 1.0 + i / 100,
-            "rmse_std": float("nan") if model == "popularity" else 0.012345,
-            "mae_mean": float("nan") if model == "popularity" else 0.8 + i / 100,
-            "mae_std": float("nan") if model == "popularity" else 0.00005,
-            "precision_at_k_mean": 0.123456 + i, "precision_at_k_std": 0.01,
-            "fit_ms_mean": 10.0 * (i + 1), "fit_ms_std": 1.0,
-            "recommend_latency_median_ms_mean": 0.5 * (i + 1), "recommend_latency_median_ms_std": 0.1,
-            "other_column": 7,
-        })
-    # Shuffle the row order: the table order must not depend on the CSV order.
-    pd.DataFrame(rows[::-1]).to_csv(tmp_path / "baseline_summary.csv", index=False)
-    pd.DataFrame([{"model": m, "fold": f, "rmse": 1.0} for m in models for f in folds]).to_csv(
-        tmp_path / "baseline_per_fold.csv", index=False)
-    cold = pd.DataFrame({"fold": list(folds), "eligible_cold_users": [30, 40][:len(folds)]})
-    for j, model in enumerate(cold_models):
-        cold[f"{model}_precision@10"] = [0.1 * (j + 1), 0.3 * (j + 1)][:len(folds)]
-    cold.to_csv(tmp_path / "cold_start_results.csv", index=False)
-    return tmp_path
+    for i, model in enumerate(MODELS):
+        for f, o in zip(FOLDS, OFFSETS):
+            rated = model != "popularity"
+            rows.append({"model": model, "fold": f,
+                         "rmse": 1.0 + i / 100 + o if rated else float("nan"),
+                         "mae": 0.8 + i / 100 + o if rated else float("nan"),
+                         "precision_at_k": 0.1 + i / 100 + o,
+                         "fit_ms": 10.0 * (i + 1) + 100 * o,
+                         "recommend_latency_median_ms": 0.5 * (i + 1) + 10 * o,
+                         "quality_check": "PASS"})
+    per_fold = pd.DataFrame(rows)
+    cold = pd.DataFrame({"fold": FOLDS, "eligible_cold_users": [30, 35, 40, 45, 50]})
+    for j, model in enumerate(mrt.COLD_MODELS[::-1]):  # columns deliberately not in table order
+        cold[f"{model}_precision@10"] = [0.2 + j / 10 + o for o in OFFSETS]
+    return summarise(per_fold), per_fold, cold
+
+
+def write(results, summary, per_fold, cold):
+    results.mkdir(parents=True, exist_ok=True)
+    summary.iloc[::-1].to_csv(results / "baseline_summary.csv", index=False)  # row order must not matter
+    per_fold.to_csv(results / "baseline_per_fold.csv", index=False)
+    cold.to_csv(results / "cold_start_results.csv", index=False)
+    return results
+
+
+def run(tmp_path, capsys, summary, per_fold, cold, folds=FOLDS):
+    """Call main() with a config listing ``folds``; return (exit code, stdout, stderr, out_dir)."""
+    results = write(tmp_path / "res", summary, per_fold, cold)
+    config = tmp_path / "config.yaml"
+    config.write_text(f"folds: {list(folds)}\n", encoding="utf-8")
+    out = tmp_path / "out"
+    code = mrt.main(["--results-dir", str(results), "--out-dir", str(out), "--config", str(config)])
+    captured = capsys.readouterr()
+    return code, captured.out, captured.err, out
 
 
 def body_rows(text):
     body = text.split("\\midrule\n")[1].split("\\bottomrule")[0]
-    return [line.rstrip(" \\").split(" & ") for line in body.strip().splitlines()]
+    return {line.rstrip(" \\").split(" & ")[0]: line.rstrip(" \\").split(" & ")[1:]
+            for line in body.strip().splitlines()}
 
 
-def test_writes_three_tables_in_fixed_order(tmp_path):
-    results = write_results(tmp_path / "res")
-    paths = mrt.make_tables(results, tmp_path / "out")
-    assert sorted(p.name for p in paths) == ["cold_start.tex", "quality.tex", "timing.tex"]
-    quality = (tmp_path / "out" / "quality.tex").read_text(encoding="utf-8")
-    labels = [r[0] for r in body_rows(quality)]
-    assert labels == [mrt.LABELS[m] for m in MODELS]
-    timing = (tmp_path / "out" / "timing.tex").read_text(encoding="utf-8")
-    assert [r[0] for r in body_rows(timing)] == labels
-    for text in (quality, timing):
-        assert "\\begin{tabular}" in text and "\\end{table}" in text and "\r\n" not in text
+# ---------------------------------------------------------------- passing inputs
+def test_valid_inputs_write_tables_and_report_check(tmp_path, capsys):  # (g)
+    code, out, err, out_dir = run(tmp_path, capsys, *make_inputs())
+    assert code == 0, err
+    assert "kiểm tra đầu vào: đạt" in out and "7 mô hình" in out and "5 fold" in out
+    assert sorted(p.name for p in out_dir.iterdir()) == OUTPUTS
 
 
-def test_quality_values_rounding_and_dashes(tmp_path):
-    mrt.make_tables(write_results(tmp_path / "res"), tmp_path / "out")
-    rows = {r[0]: r[1:] for r in body_rows((tmp_path / "out" / "quality.tex").read_text(encoding="utf-8"))}
-    assert rows["Popularity"][:2] == ["--", "--"]  # no rating prediction
-    assert rows["Popularity"][2] == "0.1235 $\\pm$ 0.0100"
-    for name in ("Global mean", "User mean"):
-        assert rows[name][2] == "--"  # constant baselines: RMSE/MAE only
-    assert rows["Global mean"][0] == "1.0100 $\\pm$ 0.0123"  # rmse_mean 1.01, std 0.012345 -> 4 decimals
-    assert rows["Global mean"][1] == "0.8100 $\\pm$ 0.0001"
-    assert rows["SVD"][2] == "4.1235 $\\pm$ 0.0100"
+def test_tables_fixed_order_rounding_and_dashes(tmp_path, capsys):
+    code, _, err, out_dir = run(tmp_path, capsys, *make_inputs())
+    assert code == 0, err
+    quality = (out_dir / "quality.tex").read_text(encoding="utf-8")
+    rows = body_rows(quality)
+    assert list(rows) == [mrt.LABELS[m] for m in MODELS]
+    assert rows["Popularity"] == ["--", "--", "0.1000 $\\pm$ 0.0158"]
+    assert rows["Global mean"] == ["1.0100 $\\pm$ 0.0158", "0.8100 $\\pm$ 0.0158", "--"]
+    assert rows["User mean"][2] == "--"
+    assert rows["SVD"] == ["1.0400 $\\pm$ 0.0158", "0.8400 $\\pm$ 0.0158", "0.1400 $\\pm$ 0.0158"]
+    assert "5 fold" in quality and "\r\n" not in quality
+
+    timing = (out_dir / "timing.tex").read_text(encoding="utf-8")
+    assert "một máy, một lần chạy" in timing and "thứ bậc" in timing
+    assert body_rows(timing)["Item-KNN"] == ["70.0000 $\\pm$ 1.5811", "3.5000 $\\pm$ 0.1581"]
+
+    cold = (out_dir / "cold_start.tex").read_text(encoding="utf-8")
+    cold_rows = body_rows(cold)
+    assert list(cold_rows) == ["Popularity", "Content-Based", "User-KNN", "Item-KNN"]
+    assert cold_rows["Item-KNN"] == ["0.2000 $\\pm$ 0.0158"]
+    assert cold_rows["Popularity"] == ["0.5000 $\\pm$ 0.0158"]
+    assert "Precision@10" in cold and "30--50" in cold
 
 
-def test_timing_caption_and_values(tmp_path):
-    mrt.make_tables(write_results(tmp_path / "res"), tmp_path / "out")
-    text = (tmp_path / "out" / "timing.tex").read_text(encoding="utf-8")
-    assert "một máy, một lần chạy" in text and "thứ bậc" in text
-    rows = {r[0]: r[1:] for r in body_rows(text)}
-    assert rows["Item-KNN"] == ["70.0000 $\\pm$ 1.0000", "3.5000 $\\pm$ 0.1000"]
+# ---------------------------------------------------------------- failing inputs
+def drop_content_based_cold(summary, per_fold, cold):  # (a)
+    return summary, per_fold, cold.drop(columns=["content_based_precision@10"])
 
 
-def test_cold_start_mean_std_over_folds(tmp_path):
-    mrt.make_tables(write_results(tmp_path / "res"), tmp_path / "out")
-    text = (tmp_path / "out" / "cold_start.tex").read_text(encoding="utf-8")
-    rows = {r[0]: r[1:] for r in body_rows(text)}
-    assert list(rows) == ["Popularity", "Content-Based", "User-KNN", "Item-KNN"]  # fixed order, not CSV order
-    # popularity: folds 0.1 and 0.3 -> mean 0.2, sample std 0.1414
-    assert rows["Popularity"] == ["0.2000 $\\pm$ 0.1414"]
-    assert "Precision@10" in text and "2 fold" in text and "30--40" in text
+def drop_fold5_per_fold(summary, per_fold, cold):  # (b): summary recomputed, so only the fold set is wrong
+    per_fold = per_fold[per_fold.fold != 5]
+    return summarise(per_fold), per_fold, cold
 
 
-@pytest.mark.parametrize("change", ["missing_model", "missing_column", "missing_fold", "two_k"])
-def test_bad_inputs_fail_loudly(tmp_path, change):
-    results = write_results(tmp_path / "res")
-    if change == "missing_model":
-        summary = pd.read_csv(results / "baseline_summary.csv")
-        summary[summary.model != "svd"].to_csv(results / "baseline_summary.csv", index=False)
-    elif change == "missing_column":
-        pd.read_csv(results / "baseline_summary.csv").drop(columns=["mae_std"]).to_csv(
-            results / "baseline_summary.csv", index=False)
-    elif change == "missing_fold":
-        per_fold = pd.read_csv(results / "baseline_per_fold.csv")
-        per_fold.drop(index=0).to_csv(results / "baseline_per_fold.csv", index=False)
-    else:
-        cold = pd.read_csv(results / "cold_start_results.csv")
-        cold["svd_precision@5"] = 0.0
-        cold.to_csv(results / "cold_start_results.csv", index=False)
-    with pytest.raises(ValueError):
-        mrt.make_tables(results, tmp_path / "out")
+def drop_fold5_cold(summary, per_fold, cold):  # (c)
+    return summary, per_fold, cold[cold.fold != 5]
+
+
+def duplicate_row(summary, per_fold, cold):  # (d)
+    extra = per_fold[(per_fold.model == "svd") & (per_fold.fold == 3)]
+    return summary, pd.concat([per_fold, extra], ignore_index=True), cold
+
+
+def summary_mismatch(summary, per_fold, cold):  # (e)
+    summary = summary.copy()
+    summary.loc[summary.model == "svd", "rmse_mean"] += 1e-6
+    return summary, per_fold, cold
+
+
+def unknown_model_per_fold(summary, per_fold, cold):  # (f)
+    extra = per_fold[per_fold.model == "svd"].assign(model="mystery_model")
+    return summary, pd.concat([per_fold, extra], ignore_index=True), cold
+
+
+def unknown_model_cold(summary, per_fold, cold):  # (f)
+    return summary, per_fold, cold.assign(**{"mystery_model_precision@10": 0.1})
+
+
+def missing_summary_column(summary, per_fold, cold):
+    return summary.drop(columns=["mae_std"]), per_fold, cold
+
+
+def two_k(summary, per_fold, cold):
+    renamed = cold.rename(columns={"popularity_precision@10": "popularity_precision@5"})
+    return summary, per_fold, renamed
+
+
+@pytest.mark.parametrize("breaker, expected", [
+    (drop_content_based_cold, ["cold_start_results.csv", "content_based"]),
+    (drop_fold5_per_fold, ["baseline_per_fold.csv", "popularity", "thiếu [5]"]),
+    (drop_fold5_cold, ["cold_start_results.csv", "thiếu [5]"]),
+    (duplicate_row, ["baseline_per_fold.csv", "trùng", "('svd', 3)"]),
+    (summary_mismatch, ["baseline_summary.csv", "svd", "rmse_mean"]),
+    (unknown_model_per_fold, ["baseline_per_fold.csv", "mystery_model"]),
+    (unknown_model_cold, ["cold_start_results.csv", "mystery_model"]),
+    (missing_summary_column, ["baseline_summary.csv", "mae_std"]),
+    (two_k, ["cold_start_results.csv", "precision@k"]),
+])
+def test_bad_inputs_exit_with_named_problem_and_write_nothing(tmp_path, capsys, breaker, expected):
+    code, out, err, out_dir = run(tmp_path, capsys, *breaker(*make_inputs()))
+    assert code != 0
+    assert "KHÔNG đạt" in err and "đạt (" not in out
+    for text in expected:
+        assert text in err, (text, err)
+    assert not out_dir.exists()  # nothing created
+
+
+def test_failure_keeps_existing_tables_untouched(tmp_path, capsys):
+    out_dir = tmp_path / "out"
+    out_dir.mkdir()
+    (out_dir / "quality.tex").write_text("OLD", encoding="utf-8")
+    code, _, err, _ = run(tmp_path, capsys, *drop_fold5_cold(*make_inputs()))
+    assert code != 0 and "cold_start_results.csv" in err
+    assert [p.name for p in out_dir.iterdir()] == ["quality.tex"]
+    assert (out_dir / "quality.tex").read_text(encoding="utf-8") == "OLD"
+
+
+def test_folds_come_from_config(tmp_path, capsys):
+    code, _, err, out_dir = run(tmp_path, capsys, *make_inputs(), folds=[1, 2, 3, 4])
+    assert code != 0 and "thừa [5]" in err and not out_dir.exists()

@@ -2,20 +2,31 @@
 
 Run from the repository root:
     python project/src/make_report_tables.py
-    python project/src/make_report_tables.py --results-dir project/results/official --out-dir report/tables
+    python project/src/make_report_tables.py --results-dir project/results/official --out-dir report/tables \
+        --config project/configs/default.yaml
 
-Reads baseline_summary.csv and cold_start_results.csv written by run_eval.py and run_cold_start.py
-(baseline_per_fold.csv is checked for the expected models and folds), and writes quality.tex, timing.tex and
-cold_start.tex. Every number comes from the CSVs; values are rounded to 4 decimals and shown as mean ± std
-across folds (pandas sample standard deviation, ddof=1, as in run_eval.py).
+Reads baseline_summary.csv, baseline_per_fold.csv and cold_start_results.csv written by run_eval.py and
+run_cold_start.py, and writes quality.tex, timing.tex and cold_start.tex. Every number comes from the CSVs;
+values are rounded to 4 decimals and shown as mean ± std across folds (pandas sample standard deviation,
+ddof=1, as in run_eval.py).
+
+Before any file is written, the inputs are validated (see ``validate_inputs``): all seven models on exactly
+the folds in ``config["folds"]`` with one row per (model, fold); all four cold-start models on the same folds;
+and summary means/stds equal to the values recomputed from the per-fold rows. On any problem the script exits
+with a non-zero code and a message naming the model, fold or column, and writes nothing.
 """
 
 import argparse
 import math
+import os
 import re
+import sys
+import tempfile
 from pathlib import Path
 
 import pandas as pd
+
+from config import load_config
 
 REPO = Path(__file__).resolve().parents[2]
 DEFAULT_RESULTS = REPO / "project" / "results" / "official"
@@ -39,14 +50,22 @@ DECIMALS = 4
 SUMMARY_COLUMNS = ["model", "rmse_mean", "rmse_std", "mae_mean", "mae_std", "precision_at_k_mean",
                    "precision_at_k_std", "fit_ms_mean", "fit_ms_std", "recommend_latency_median_ms_mean",
                    "recommend_latency_median_ms_std"]
-PER_FOLD_COLUMNS = ["model", "fold"]
+# Per-fold metrics whose mean/std appear in the tables; summary has <metric>_mean and <metric>_std.
+TABLE_METRICS = ["rmse", "mae", "precision_at_k", "fit_ms", "recommend_latency_median_ms"]
+PER_FOLD_COLUMNS = ["model", "fold", *TABLE_METRICS]
+COLD_MODELS = ["popularity", "content_based", "user_knn", "item_knn"]  # fixed in run_cold_start.py
 COLD_PATTERN = re.compile(r"^(?P<model>.+)_precision@(?P<k>\d+)$")
+SUMMARY_TOL = 1e-9
+
+
+class InputError(ValueError):
+    """The result CSVs are incomplete or inconsistent; no table is written."""
 
 
 def require_columns(frame: pd.DataFrame, columns: list[str], name: str) -> None:
     missing = [c for c in columns if c not in frame.columns]
     if missing:
-        raise ValueError(f"{name} is missing columns {missing}; found {list(frame.columns)}")
+        raise InputError(f"{name}: thiếu cột {missing}; các cột hiện có: {list(frame.columns)}")
 
 
 def fmt(value: float) -> str:
@@ -82,10 +101,99 @@ def table(caption: str, label: str, header: list[str], rows: list[list[str]], al
 
 
 def ordered_summary(summary: pd.DataFrame) -> pd.DataFrame:
-    models = list(summary["model"])
-    if sorted(models) != sorted(MODEL_ORDER) or len(models) != len(set(models)):
-        raise ValueError(f"baseline_summary.csv models {models} do not match {MODEL_ORDER}")
+    """Summary rows in MODEL_ORDER (the model set is checked in validate_inputs)."""
     return summary.set_index("model").loc[MODEL_ORDER]
+
+
+def check_model_set(found, expected: list[str], name: str) -> None:
+    found = set(found)
+    missing = [m for m in expected if m not in found]
+    unknown = sorted(found - set(expected))
+    if missing:
+        raise InputError(f"{name}: thiếu mô hình {missing}")
+    if unknown:
+        raise InputError(f"{name}: mô hình lạ {unknown} (chỉ chấp nhận {expected})")
+
+
+def check_folds(found, expected: list[int], name: str) -> None:
+    found = list(found)
+    if any(pd.isna(f) for f in found):
+        raise InputError(f"{name}: cột fold có giá trị trống")
+    found = [int(f) for f in found]
+    duplicates = sorted({f for f in found if found.count(f) > 1})
+    missing = [f for f in expected if f not in found]
+    extra = sorted(set(found) - set(expected))
+    if duplicates:
+        raise InputError(f"{name}: fold trùng {duplicates}")
+    if missing or extra:
+        raise InputError(f"{name}: tập fold khác config['folds'] {expected}: thiếu {missing}, thừa {extra}")
+
+
+def validate_per_fold(per_fold: pd.DataFrame, folds: list[int]) -> None:
+    name = "baseline_per_fold.csv"
+    require_columns(per_fold, PER_FOLD_COLUMNS, name)
+    check_model_set(per_fold["model"].unique(), MODEL_ORDER, name)
+    dup = per_fold[per_fold.duplicated(["model", "fold"], keep=False)]
+    if not dup.empty:
+        pairs = sorted({(str(m), int(f)) for m, f in zip(dup["model"], dup["fold"])})
+        raise InputError(f"{name}: dòng (mô hình, fold) trùng {pairs}")
+    for model in MODEL_ORDER:
+        check_folds(per_fold.loc[per_fold["model"] == model, "fold"], folds, f"{name}, mô hình {model}")
+
+
+def validate_summary(summary: pd.DataFrame, per_fold: pd.DataFrame) -> None:
+    name = "baseline_summary.csv"
+    require_columns(summary, SUMMARY_COLUMNS, name)
+    models = list(summary["model"])
+    duplicates = sorted({m for m in models if models.count(m) > 1})
+    if duplicates:
+        raise InputError(f"{name}: mô hình trùng {duplicates}")
+    check_model_set(models, MODEL_ORDER, name)
+    recomputed = per_fold.groupby("model")[TABLE_METRICS].agg(["mean", "std"])  # std: ddof=1, as run_eval.py
+    stated = summary.set_index("model")
+    for model in MODEL_ORDER:
+        for metric in TABLE_METRICS:
+            for stat in ("mean", "std"):
+                column = f"{metric}_{stat}"
+                want, got = float(recomputed.loc[model, (metric, stat)]), float(stated.loc[model, column])
+                if math.isnan(want) and math.isnan(got):
+                    continue
+                if math.isnan(want) or math.isnan(got) or abs(want - got) > SUMMARY_TOL:
+                    raise InputError(f"{name}: mô hình {model}, cột {column} = {got!r} không khớp giá trị tính lại "
+                                     f"từ baseline_per_fold.csv = {want!r} (dung sai {SUMMARY_TOL})")
+
+
+def validate_cold_start(cold: pd.DataFrame, folds: list[int]) -> tuple[dict[str, str], int]:
+    """Map each COLD_MODELS model to its '<model>_precision@<k>' column and return k."""
+    name = "cold_start_results.csv"
+    require_columns(cold, ["fold", "eligible_cold_users"], name)
+    found, ks = {}, set()
+    for column in cold.columns:
+        match = COLD_PATTERN.match(column)
+        if match:
+            found[match["model"]] = column
+            ks.add(int(match["k"]))
+    check_model_set(found, COLD_MODELS, name)
+    if len(ks) != 1:
+        raise InputError(f"{name}: phải có đúng một giá trị k cho cột <mô hình>_precision@k, tìm thấy {sorted(ks)}")
+    check_folds(cold["fold"], folds, name)
+    for model in COLD_MODELS:
+        column = found[model]
+        missing = [int(f) for f, v in zip(cold["fold"], cold[column]) if pd.isna(v)]
+        if missing:
+            raise InputError(f"{name}: mô hình {model}, cột {column} thiếu giá trị ở fold {missing}")
+    if cold["eligible_cold_users"].isna().any():
+        raise InputError(f"{name}: cột eligible_cold_users thiếu giá trị")
+    return found, ks.pop()
+
+
+def validate_inputs(summary: pd.DataFrame, per_fold: pd.DataFrame, cold: pd.DataFrame,
+                    folds: list[int]) -> tuple[dict[str, str], int]:
+    """Run every input check; raise InputError on the first problem. Returns the cold-start columns and k."""
+    folds = [int(f) for f in folds]
+    validate_per_fold(per_fold, folds)
+    validate_summary(summary, per_fold)
+    return validate_cold_start(cold, folds)
 
 
 def quality_table(summary: pd.DataFrame, n_folds: int, k: int) -> str:
@@ -109,27 +217,9 @@ def timing_table(summary: pd.DataFrame, n_folds: int) -> str:
     return table(caption, "tab:timing", ["Mô hình", "Huấn luyện (ms)", "Độ trễ gợi ý (ms)"], rows, "lcc")
 
 
-def cold_start_columns(cold: pd.DataFrame) -> tuple[dict[str, str], int]:
-    """Map model -> '<model>_precision@<k>' column, and return k (the same k used for the ranking metric)."""
-    require_columns(cold, ["fold", "eligible_cold_users"], "cold_start_results.csv")
-    found, ks = {}, set()
-    for column in cold.columns:
-        match = COLD_PATTERN.match(column)
-        if match:
-            found[match["model"]] = column
-            ks.add(int(match["k"]))
-    if len(ks) != 1:
-        raise ValueError(f"cold_start_results.csv must have exactly one precision@k, found {sorted(ks)}")
-    unknown = set(found) - set(MODEL_ORDER)
-    if unknown:
-        raise ValueError(f"unexpected cold-start models {sorted(unknown)}; columns {list(cold.columns)}")
-    return found, ks.pop()
-
-
-def cold_start_table(cold: pd.DataFrame) -> str:
-    found, k = cold_start_columns(cold)
+def cold_start_table(cold: pd.DataFrame, found: dict[str, str], k: int) -> str:
     rows = [[LABELS[m], mean_std(cold[found[m]].mean(), cold[found[m]].std())]
-            for m in MODEL_ORDER if m in found]
+            for m in MODEL_ORDER if m in COLD_MODELS]
     users = cold["eligible_cold_users"]
     caption = (f"Cold-start: Precision@{k} cho người dùng chỉ giữ ít đánh giá trong train (trung bình $\\pm$ độ lệch "
                f"chuẩn qua {len(cold)} fold; số người dùng đủ điều kiện mỗi fold: "
@@ -137,40 +227,72 @@ def cold_start_table(cold: pd.DataFrame) -> str:
     return table(caption, "tab:cold-start", ["Mô hình", f"Precision@{k}"], rows, "lc")
 
 
-def make_tables(results_dir: Path, out_dir: Path) -> list[Path]:
-    summary = pd.read_csv(results_dir / "baseline_summary.csv")
-    per_fold = pd.read_csv(results_dir / "baseline_per_fold.csv")
-    cold = pd.read_csv(results_dir / "cold_start_results.csv")
-    require_columns(summary, SUMMARY_COLUMNS, "baseline_summary.csv")
-    require_columns(per_fold, PER_FOLD_COLUMNS, "baseline_per_fold.csv")
-    folds = sorted(per_fold["fold"].unique())
-    counts = per_fold.groupby("model")["fold"].nunique()
-    if sorted(counts.index) != sorted(MODEL_ORDER) or (counts != len(folds)).any():
-        raise ValueError(f"baseline_per_fold.csv must have every model on every fold; got {counts.to_dict()}")
-    _, k = cold_start_columns(cold)  # baseline_*.csv do not store k; cold-start uses the same ranking.top_k
+def read_csv(path: Path) -> pd.DataFrame:
+    if not path.is_file():
+        raise InputError(f"không tìm thấy {path}")
+    return pd.read_csv(path)
 
+
+def write_all(outputs: dict[str, str], out_dir: Path) -> list[Path]:
+    """Write every table to a temporary file first, then move them into place."""
     out_dir.mkdir(parents=True, exist_ok=True)
+    staged = []
+    try:
+        for name, text in outputs.items():
+            handle, tmp = tempfile.mkstemp(prefix=f".{name}.", suffix=".tmp", dir=out_dir)
+            with os.fdopen(handle, "w", encoding="utf-8", newline="\n") as f:
+                f.write(text)
+            staged.append((tmp, out_dir / name))
+    except BaseException:
+        for tmp, _ in staged:
+            os.unlink(tmp)
+        raise
+    for tmp, final in staged:
+        os.replace(tmp, final)
+    return [final for _, final in staged]
+
+
+def make_tables(results_dir: Path, out_dir: Path, folds: list[int]) -> list[Path]:
+    """Validate the CSVs in ``results_dir`` against ``folds`` and write the tables; InputError writes nothing."""
+    summary = read_csv(results_dir / "baseline_summary.csv")
+    per_fold = read_csv(results_dir / "baseline_per_fold.csv")
+    cold = read_csv(results_dir / "cold_start_results.csv")
+    # baseline_*.csv do not store k; cold-start uses the same ranking.top_k as run_eval.py.
+    found, k = validate_inputs(summary, per_fold, cold, folds)
     outputs = {
         "quality.tex": quality_table(summary, len(folds), k),
         "timing.tex": timing_table(summary, len(folds)),
-        "cold_start.tex": cold_start_table(cold),
+        "cold_start.tex": cold_start_table(cold, found, k),
     }
-    paths = []
-    for name, text in outputs.items():
-        path = out_dir / name
-        path.write_text(text, encoding="utf-8", newline="\n")
-        paths.append(path)
-    return paths
+    print(f"kiểm tra đầu vào: đạt ({len(MODEL_ORDER)} mô hình, {len(folds)} fold {list(folds)}, "
+          f"cold-start {len(COLD_MODELS)} mô hình)")
+    return write_all(outputs, out_dir)
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> int:
+    # Vietnamese messages must not crash on a cp1252 console or redirected output on Windows.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="backslashreplace")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--results-dir", type=Path, default=DEFAULT_RESULTS)
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT)
-    args = parser.parse_args()
-    for path in make_tables(args.results_dir, args.out_dir):
+    parser.add_argument("--config", type=Path, help="YAML config with 'folds' (default: configs/default.yaml)")
+    args = parser.parse_args(argv)
+    folds = load_config(args.config).get("folds")
+    if not folds:
+        print("kiểm tra đầu vào: KHÔNG đạt: config không có danh sách 'folds'", file=sys.stderr)
+        return 2
+    try:
+        paths = make_tables(args.results_dir, args.out_dir, list(folds))
+    except InputError as error:
+        print(f"kiểm tra đầu vào: KHÔNG đạt: {error}", file=sys.stderr)
+        print("không ghi file nào.", file=sys.stderr)
+        return 2
+    for path in paths:
         print(f"wrote {path}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
