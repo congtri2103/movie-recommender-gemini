@@ -54,3 +54,8 @@ Thumbs.db
 # Local evaluation results
 /cold_start*_results/
 /evaluation_results*/
+/project/results/knn_fold*/
+/project/results/nonknn_fold*/
+/project/results/all_models_5fold_*.csv
+/project/results/knn_5fold_comparison.csv
+/project/configs/benchmark_fold*.yaml
