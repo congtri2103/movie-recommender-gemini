@@ -1,7 +1,6 @@
-# AI usage
+# AI Usage
 
-Record any AI tools used in the project, what they were used for, and how the
-group checked or revised their outputs. If none were used, state that explicitly.
+This file documents the AI tools used during the project, their purposes, the outputs retained, and the methods used to review and verify those outputs.
 
 | Tool | Purpose | Output used | How it was checked |
 | --- | --- | --- | --- |
@@ -9,5 +8,7 @@ group checked or revised their outputs. If none were used, state that explicitly
 | Claude Code | Drafted Content-Based (genre TF-IDF) and SVD recommenders and their tests (branch `codex/content-based-svd`, Refs #4) | `project/src/content_based.py`, `project/src/svd.py`, `project/configs/default.yaml`, `project/tests/test_models.py`, `project/README.md`, `requirements.txt` | The submitter read the diffs and ran `pytest` in a fresh Python 3.11.9 virtual environment installed from `requirements.txt` |
 | Claude Code | Drafted User-KNN, Item-KNN recommenders using scikit-surprise, the cold-start experiment script, and unit tests (branch `feature/knn-and-cold-start`, Refs #5) | `project/src/knn.py`, `project/src/run_cold_start.py`, `project/tests/test_knn.py` | The submitter read the diffs and ran `pytest project/tests/test_knn.py` in a fresh Python virtual environment installed from `requirements.txt` |
 | Claude Code | Drafted the minimal Streamlit demo and its helper functions and tests (branch `codex/demo-streamlit`, Refs #6) | `project/src/demo_utils.py`, `project/app/streamlit_app.py`, `project/tests/test_demo_utils.py`, `project/README.md` | The submitter read the full diff, ran `pytest -v -W error::RuntimeWarning project/tests`, and ran the app locally with `streamlit run project/app/streamlit_app.py` |
+| ChatGPT (OpenAI) | Assisted Nguyen Thi Hong Ngoc with documentation planning and drafting, reproducibility instructions, command verification, and the development of a Python script for generating charts from official benchmark CSV files | `README.md`, `project/README.md`, `report/generate_official_charts.py`, and the generated figures in `report/figures/` | Commands were cross-checked against the runner argument definitions and official `RUN_INFO.md`. The chart-generation script was executed using official CSV data from the official-results Git branch. The four generated PNG files were checked locally for their existence and file sizes. |
+| ChatGPT (OpenAI) | Assisted with updates to the Streamlit application and optimization of KNN neighbor scoring, including the `_estimate_inner_fast()` and `_score()` methods | `project/app/app.py`, `project/src/knn.py` | The changes were reviewed against the Git diffs. The current KNN test suite passed with 11 tests (`python -m pytest -q project/tests/test_knn.py`), and the full project test suite passed with 123 tests (`python -m pytest -q project/tests`). |
 
-<!-- TODO(Ngọc): khai báo công cụ AI đã dùng cho app.py và đường nhanh KNN -->
+AI-generated suggestions and code were reviewed and tested by project members. All final project decisions, validation activities, and submitted changes remain the responsibility of the team.
