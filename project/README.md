@@ -84,8 +84,98 @@ The base class provides, identically for every method:
   python project/src/run_cold_start.py --data-dir path/to/ml-100k --output-dir path/to/output
   ```
 
-## Demo
+## Evaluation and reproducibility
 
+The evaluation configuration is stored in:
+
+`configs/default.yaml`
+
+Official benchmark results and their run metadata are stored in:
+
+`results/official/`
+
+The official results include:
+
+- `baseline_per_fold.csv`: results for seven models across five folds.
+- `baseline_summary.csv`: mean and standard deviation across the folds.
+- `cold_start_results.csv`: cold-start results for four models across five folds.
+- `RUN_INFO.md`: commit, environment, commands, execution details, and SHA-256 checksums.
+- `pip_freeze.txt`: exact Python package versions used for the official run.
+
+The official benchmark was run on commit `75aa583`, using Python 3.11.9 and the unchanged `configs/default.yaml`. The test suite passed 110 tests before the official evaluation.
+
+### Evaluation runner
+
+The evaluation runner evaluates the seven registered models over the five MovieLens folds.
+
+From the repository root, create a separate output directory:
+
+```powershell
+New-Item -ItemType Directory -Force .\project\results\reproduced | Out-Null
+```
+
+Run the evaluation:
+
+```powershell
+python project/src/run_eval.py `
+    --data-dir "$env:ML100K_DIR" `
+    --config project/configs/default.yaml `
+    --output-dir project/results/reproduced `
+    --model-module content_based `
+    --model-module svd `
+    --model-module knn `
+    --models popularity global_mean user_mean content_based svd user_knn item_knn
+```
+
+The runner writes the per-fold and summary CSV files to the specified output directory.
+
+### Cold-start runner
+
+The cold-start experiment selects users according to the configured seed and retains only the configured number of training ratings for each selected user.
+
+It evaluates:
+
+- Popularity
+- Content-Based
+- User-KNN
+- Item-KNN
+
+On Windows, set `PYTHONIOENCODING=utf-8` when redirecting the script output to a log file. The script prints a Vietnamese summary heading, which may otherwise cause a `UnicodeEncodeError` under a Windows code page.
+
+Create the output directory if it does not already exist:
+
+```powershell
+New-Item -ItemType Directory -Force .\project\results\reproduced | Out-Null
+```
+
+Run the experiment:
+
+```powershell
+$env:PYTHONIOENCODING = "utf-8"
+
+python project/src/run_cold_start.py `
+    --data-dir "$env:ML100K_DIR" `
+    --output-dir project/results/reproduced `
+    > project/results/reproduced/run_cold_start.log 2>&1
+```
+
+The cold-start result CSV is written to the specified output directory.
+
+### Reproducing the official environment
+
+For exact reproduction, use the Python version and package versions recorded in `results/official/RUN_INFO.md` and `results/official/pip_freeze.txt`.
+
+Run the tests before executing the evaluation:
+
+```powershell
+python -m pytest -q -W error::RuntimeWarning -p no:cacheprovider project/tests
+```
+
+Keep reproduced outputs separate from official results. Do not overwrite or modify the committed official benchmark files.
+
+Execution times depend on the machine and the individual run. Use them primarily to compare orders of magnitude between models, rather than to interpret small timing differences across separate runs.
+
+## Demo
 The primary demo is `app/streamlit_app.py` (Vietnamese interface; all data and model logic is in `src/demo_utils.py`). In the sidebar you choose the MovieLens data folder, a fold (u1–u5; the model is trained on that fold's `u{n}.base`), a model, and a user from that fold's training data. The app then shows:
 
 - the user's highly rated training movies (up to 10, rating ≥ `ranking.relevance_threshold` from `configs/default.yaml`);
@@ -102,7 +192,7 @@ py -3.11 -m venv .venv
 pip install -r requirements.txt
 
 # MovieLens 100K unzipped outside the repository (see docs/EXTERNAL_RESOURCES.md)
-$env:ML100K_DIR = "C:\path\to\ml-100k"
+$env:ML100K_DIR = "data\ml-100k"
 streamlit run project/app/streamlit_app.py
 ```
 
@@ -111,3 +201,11 @@ The MovieLens data is not in the repository and the app never downloads it. The 
 `app/app.py` is an alternative demo by Ngọc, run the same way with `streamlit run project/app/app.py`. It differs from the primary demo as follows: the interface is in English; it trains on the full `u.data` (all ratings, no train/test fold); it does not read `ML100K_DIR`, and its data-folder box defaults to `ml-100k` relative to the working directory, so that folder must contain `u.data` and `u.item`; recommendations and similar movies are requested with buttons; and the user's full rating history is shown in an expandable table. It offers the same five models.
 
 For evaluation commands, see `BASELINES.md` and the cold-start experiment above.
+
+### Demo limitations
+
+The demo is illustrative and is not a replacement for the official evaluation runner.
+
+Recommendation scores from different models may use different scales, such as predicted ratings, popularity counts, or cosine similarities. These scores should not be directly compared across different models.
+
+The official quantitative results should be taken from the evaluation outputs rather than inferred from individual demo recommendations.
