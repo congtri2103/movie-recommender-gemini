@@ -1,5 +1,2 @@
-% Mục 4.3 — phần Popularity và baseline
-% Phụ trách: Sương
-% Nguồn: report/main-vi.tex (transuong630-web, PR #9), thay cho dòng 109.
-% TODO(Sương): mô tả Popularity, global_mean, user_mean theo project/src/baselines.py hiện tại.
-\dangviet{Sương — Popularity và các baseline}
+\subsubsection{Baseline}
+Popularity đếm số rating của từng phim trong train và ưu tiên phim có nhiều rating. Đây là baseline xếp hạng, không dự đoán điểm nên không có RMSE/MAE. Global mean dự đoán trung bình rating toàn train; User mean dự đoán trung bình train của từng user, nếu user lạ thì dùng trung bình toàn train. Với một user cố định, mỗi baseline trung bình cho cùng một điểm đối với mọi ứng viên: cả hai vì vậy trả cùng thứ tự theo mã phim khi hòa điểm. CSV từng fold cũng cho Precision@10 giống nhau; các danh sách này không phản ánh sở thích cá nhân theo từng phim.

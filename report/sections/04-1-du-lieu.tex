@@ -1,10 +1,4 @@
-% Mục 4.1. Dữ liệu
-% Phụ trách: Sương
-% Nguồn: report/main-vi.tex (transuong630-web, PR #9), dòng 98–101.
-% TODO(Sương): điền số bản ghi/người dùng/phim của từng fold; có thể lấy từ cột chẩn đoán trong
-% project/results/official/baseline_per_fold.csv.
 \subsection{Dữ liệu}
-Nhóm chọn MovieLens 100K do bộ dữ liệu cung cấp các đánh giá phim cùng thông tin thể loại, phù hợp để khảo sát cả phương pháp dựa trên nội dung lẫn phương pháp cộng tác. Mỗi bản ghi đánh giá gồm mã người dùng, mã phim, điểm đánh giá và dấu thời gian. Tệp thông tin phim cung cấp mã phim, tiêu đề và 19 cờ thể loại; phiên bản Content-Based ban đầu trong đề xuất dự kiến sử dụng các cờ thể loại. MovieLens 100K không có trường từ khóa riêng.
+Bản MovieLens 100K cục bộ được kiểm tra có 100.000 rating, 943 người dùng và 1.682 phim xuất hiện trong rating; danh mục phim trong kết quả có 1.682 phim. Các file \texttt{u.data}, \texttt{u.item} và cặp \texttt{u1.base}/\texttt{u1.test} đến \texttt{u5.base}/\texttt{u5.test} là đầu vào. Rating gồm mã user, mã phim, điểm và thời điểm; \texttt{u.item} cung cấp tên và 19 cờ thể loại. Các mã là định danh, không phải đặc trưng số liên tục.
 
-Thiết kế đánh giá sử dụng năm fold có sẵn u1--u5: với mỗi fold, tệp \texttt{u\textit{n}.base} làm dữ liệu huấn luyện và \texttt{u\textit{n}.test} tương ứng làm dữ liệu kiểm tra. Mã nạp dữ liệu trong dự án đọc các tệp này cùng \texttt{u.item}, kiểm tra mã phim có trong danh mục và trả về dữ liệu riêng cho từng fold. \dangviet{Sương — số bản ghi, người dùng, phim của từng fold từ kết quả chính thức}
-% Câu cũ (lỗi thời): Số lượng bản ghi, người dùng và phim thực tế sẽ được bổ sung sau khi chạy kiểm tra trên bộ dữ liệu đã tải.
+Theo CSV đề xuất ở PR \#18, mỗi fold có 80.000 rating train và 20.000 rating test; số user trong train là 943, còn số user xuất hiện trong test dao động 459--927. Số phim xuất hiện trong train là 1.648--1.660 và trong test là 1.394--1.423. Các khoảng này nói về phim có rating trong từng phần, khác với kích thước toàn danh mục. Nguồn dữ liệu và điều kiện sử dụng theo GroupLens \cite{movielens100k}.

@@ -1,11 +1,14 @@
-% Mục 4.4. Thước đo
-% Phụ trách: Sương
-% Nguồn: report/main-vi.tex (transuong630-web, PR #9), dòng 113–116.
-% TODO(Sương): viết lại mục Thước đo theo cài đặt hiện tại (RMSE, MAE, Precision@10, thời gian fit, độ trễ gợi ý).
-% Đoạn cũ nói "repo hiện chưa có file kết quả"; kết quả chính thức nằm trong project/results/official.
-% Nội dung cũ (lỗi thời, không hiển thị):
-% Mã dự án hiện có các hàm tính RMSE và MAE cho dự đoán điểm, cùng Precision@K cho danh sách gợi ý. Protocol đặt \(K=10\) và dùng điểm test từ 4 trở lên để xác định phim liên quan. Precision@10 chia số phim liên quan xuất hiện trong danh sách đề xuất cho 10.
-%
-% Runner baseline được viết để ghi kết quả từng fold và tổng hợp trung bình cùng độ lệch chuẩn qua năm fold. Runner đo riêng thời gian khớp baseline phổ biến và độ trễ gợi ý trung vị qua các yêu cầu lặp lại cho một tập người dùng cố định. Các con số này chưa được đưa vào báo cáo vì repo hiện chưa có file kết quả sinh ra từ lần chạy.
-\subsection{Thước đo}
-\dangviet{Sương}
+\subsection{Thước đo và thiết lập thí nghiệm}
+Với $n$ rating test, RMSE là căn bậc hai của trung bình bình phương sai số giữa rating thật và dự đoán; MAE là trung bình trị tuyệt đối của sai số. Hai chỉ số càng nhỏ nghĩa là dự đoán càng gần rating quan sát. Precision@10 là số phim relevant trong mười gợi ý chia cho 10, kể cả khi trả ít hơn mười phim. Relevant được định nghĩa là rating test $\geq 4$; chỉ tính user có lịch sử train và ít nhất một phim relevant trong test. Báo số user đủ điều kiện và bị loại.
+
+Ký hiệu $r_j$ là rating thật, $\hat r_j$ là dự đoán và $L_u$ là danh sách gợi ý cho user $u$:
+\[
+\mathrm{RMSE}=\sqrt{\frac{1}{n}\sum_{j=1}^{n}(r_j-\hat r_j)^2},\qquad
+\mathrm{MAE}=\frac{1}{n}\sum_{j=1}^{n}|r_j-\hat r_j|,
+\quad P@10(u)=\frac{|L_u\cap R_u|}{10}.
+\]
+Ở đây $R_u$ chỉ gồm phim relevant được quan sát trong test. Ví dụ, nếu ba trong mười phim gợi ý thuộc $R_u$, Precision@10 của user là $3/10=0{,}3$. Chỉ số báo cáo là trung bình các giá trị này trên những user đủ điều kiện, sau đó được tổng hợp qua fold; ví dụ không phải kết quả thực nghiệm.
+
+Một phim không có bằng chứng relevant trong test được tính là không relevant theo protocol, dù ngoài thực tế người dùng có thể thích phim đó. Đây là đánh giá offline trên quan sát thưa, không phải đánh giá phản hồi thực. Mỗi chỉ số được tổng hợp theo trung bình và độ lệch chuẩn mẫu qua năm fold; user trong các fold có thể khác nhau.
+
+Thời gian fit đo riêng sau khi tạo model. Độ trễ gợi ý đo sau fit, gồm lọc ứng viên, chấm điểm và sắp xếp; lấy trung vị của các lần gọi gộp trên cùng 50 user chung và ba lần lặp mỗi user, rồi tổng hợp qua fold. Các phép đo chỉ trên một máy và một lần chạy, nên không dùng để kết luận chênh lệch thời gian nhỏ.

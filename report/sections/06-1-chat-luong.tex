@@ -1,5 +1,11 @@
-% Mục 6 — phần kết quả chất lượng RMSE/MAE/P@10
-% Phụ trách: Sương
-% Nguồn: report/main-vi.tex (transuong630-web, PR #9), thay cho dòng 129.
-% TODO(Sương): trình bày và nhận xét RMSE, MAE, Precision@10; dùng \input{tables/quality} (và tables/timing nếu cần).
-\dangviet{Sương — kết quả RMSE, MAE, Precision@10}
+\subsection{Chất lượng dự đoán và gợi ý}
+Bảng \ref{tab:quality} được sinh tự động từ các CSV trong \texttt{project/results/official/}; nguồn ghi trong \texttt{RUN\_INFO.md} là lần chạy code commit \texttt{75aa583}, MovieLens 100K và cấu hình mặc định, với các fold u1--u5. Bộ kết quả được đưa vào \texttt{main} qua PR \#18. Mỗi ô là trung bình và độ lệch chuẩn mẫu của chỉ số qua năm fold.
+\input{tables/quality}
+
+Trong bộ kết quả này, SVD có RMSE và MAE trung bình thấp nhất trong các phương pháp dự đoán điểm; Popularity có Precision@10 trung bình cao nhất trong các phương pháp xếp hạng được trình bày. Điều đó không có nghĩa Popularity dự đoán rating tốt nhất: phương pháp này chỉ xếp theo số lượt đánh giá và không tạo dự đoán điểm. RMSE/MAE và Precision@10 đo những nhiệm vụ khác nhau.
+
+Hai baseline Global Mean và User Mean có cùng thứ tự phim cho một user: mỗi baseline gán một điểm hằng cho mọi ứng viên của user ấy, nên thứ tự được quyết định bởi mã phim tăng dần khi hòa điểm. CSV cũng ghi Precision@10 giống nhau cho hai baseline trên cả năm fold. Bảng chính chỉ trình bày RMSE/MAE của chúng, vì danh sách hòa điểm không phải cách xếp hạng mang thông tin theo phim.
+
+User-KNN và Item-KNN có Precision@10 thấp trong bộ kết quả này, dù RMSE/MAE của chúng thấp hơn một số baseline. Một giả thuyết cần kiểm tra là dữ liệu thưa hoặc cách tính điểm thô có thể ảnh hưởng thứ hạng; kết quả hiện có chưa chứng minh nguyên nhân và không đủ để kết luận mô hình huấn luyện kém. Không chọn lại tham số từ test để giải thích kết quả.
+
+Các con số phụ thuộc tập user và phim được quan sát trong mỗi fold. Phim chưa được xác nhận là relevant trong test được tính là không relevant theo protocol, dù người dùng thực tế vẫn có thể thích phim đó; vì vậy cần thận trọng khi suy rộng ra trải nghiệm thực.
