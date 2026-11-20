@@ -179,7 +179,7 @@ python -m pip install -r requirements.txt
 Set the path to the extracted MovieLens 100K directory:
 
 ```powershell
-$env:ML100K_DIR = "C:\path\to\ml-100k"
+$env:ML100K_DIR = "data\ml-100k"
 ```
 
 Use `python -m pip` rather than a standalone `pip` command to ensure that packages are installed into the active virtual environment.
