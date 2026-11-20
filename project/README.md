@@ -84,6 +84,30 @@ The base class provides, identically for every method:
   python project/src/run_cold_start.py --data-dir path/to/ml-100k --output-dir path/to/output
   ```
 
-## Demo and run commands
+## Demo
 
-The local Streamlit app will provide user-based Top-10 recommendations and a similar-movies view. Add exact installation, data setup, evaluation, test, and app commands here once implementation and dependency versions are settled. Verify them from a clean virtual environment before submission.
+The primary demo is `app/streamlit_app.py` (Vietnamese interface; all data and model logic is in `src/demo_utils.py`). In the sidebar you choose the MovieLens data folder, a fold (u1–u5; the model is trained on that fold's `u{n}.base`), a model, and a user from that fold's training data. The app then shows:
+
+- the user's highly rated training movies (up to 10, rating ≥ `ranking.relevance_threshold` from `configs/default.yaml`);
+- the Top-`ranking.top_k` recommendations, excluding movies the user rated in the training fold;
+- for models that provide `similar_items`, the 10 movies most similar to a chosen movie.
+
+Models offered: `content_based`, `item_knn`, `popularity`, `svd`, `user_knn` (every registered model listed under `models:` in the config). The rating-only baselines `global_mean` and `user_mean` are hidden in the demo because their ranking scores are constant per user, so they do not produce a meaningful recommendation list; they remain in the evaluation runner. The similar-movies view is available for Content-Based, SVD, and Item-KNN; User-KNN and Popularity do not provide it. Ranking scores are on different scales per model and are not comparable across models.
+
+Run from the repository root in Windows PowerShell:
+
+```powershell
+py -3.11 -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+
+# MovieLens 100K unzipped outside the repository (see docs/EXTERNAL_RESOURCES.md)
+$env:ML100K_DIR = "C:\path\to\ml-100k"
+streamlit run project/app/streamlit_app.py
+```
+
+The MovieLens data is not in the repository and the app never downloads it. The data folder must contain `u.item` and the chosen fold's `u{n}.base` and `u{n}.test`. If `ML100K_DIR` is not set, the app uses `~/data/ml-100k` when that folder exists; the folder can also be typed in the sidebar. When files are missing, the app lists them and stops.
+
+`app/app.py` is an alternative demo by Ngọc, run the same way with `streamlit run project/app/app.py`. It differs from the primary demo as follows: the interface is in English; it trains on the full `u.data` (all ratings, no train/test fold); it does not read `ML100K_DIR`, and its data-folder box defaults to `ml-100k` relative to the working directory, so that folder must contain `u.data` and `u.item`; recommendations and similar movies are requested with buttons; and the user's full rating history is shown in an expandable table. It offers the same five models.
+
+For evaluation commands, see `BASELINES.md` and the cold-start experiment above.
