@@ -1,0 +1,121 @@
+\documentclass[11pt,a4paper]{article}
+
+% Khung báo cáo tiếng Việt theo template MAT1206E.
+% Nguồn: report/main-vi.tex của transuong630-web (PR #9), tách thành main.tex + sections/.
+% Biên dịch với XeLaTeX (từ thư mục report/):
+%   latexmk -xelatex -halt-on-error -jobname=report main.tex
+% Đầu ra: report.pdf. Xem report/README.md.
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue,
+  citecolor=blue,
+  pdftitle={Báo cáo Dự án cuối kỳ MAT1206E}
+}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.65em}
+\renewcommand{\arraystretch}{1.2}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\graphicspath{{figures/}}
+
+% Tên tiếng Việt cho các tiêu đề tự sinh (không dùng babel).
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\figurename}{Hình}
+
+% Điền thông tin bìa và thành viên trước khi nộp.
+\newcommand{\ProjectTitle}{Hệ thống gợi ý phim}
+\newcommand{\GroupName}{Movie Recommender System}
+\newcommand{\CourseCode}{MAT1206E}
+\newcommand{\SubmissionDate}{22/11/2026}
+\newcommand{\RepositoryURL}{[Điền liên kết repository riêng tư]}
+
+% Placeholder để đánh dấu nội dung cần nhóm bổ sung.
+\newcommand{\placeholder}[1]{%
+  \par\noindent\fcolorbox{gray!60}{gray!8}{%
+    \parbox{0.94\linewidth}{\textbf{Cần bổ sung:} #1}%
+  }\par
+}
+% Đánh dấu phần đang viết, hiện rõ trong PDF: \dangviet{<người phụ trách>: <nội dung>}
+\newcommand{\dangviet}[1]{\par\noindent\textcolor{red!70!black}{\textbf{[Đang viết: #1]}}\par}
+
+\begin{document}
+
+% Bìa đánh số kiểu chữ (anchor "page.a") để hyperref không tạo hai anchor "page.1";
+% \pagenumbering{arabic} sau bìa đặt lại số trang về 1.
+\pagenumbering{alph}
+\begin{titlepage}
+  \centering
+  {\Large Đại học Quốc gia Hà Nội\\
+   Trường Đại học Khoa học Tự nhiên\par}
+  \vspace{1.8cm}
+  {\Huge\bfseries \ProjectTitle\par}
+  \vspace{0.8cm}
+  {\Large Báo cáo Dự án cuối kỳ\par}
+  \vfill
+  \begin{tabular}{>{\bfseries}p{0.29\textwidth}p{0.58\textwidth}}
+    Học phần & \CourseCode{} -- Nhập môn Trí tuệ Nhân tạo \\
+    Năm học & Học kỳ 1, 2026--2027 \\
+    Nhóm & \GroupName \\
+    Ngày nộp & \SubmissionDate \\
+    Repository & \texttt{\RepositoryURL} \\
+  \end{tabular}
+  \vfill
+\end{titlepage}
+\pagenumbering{arabic}
+
+\section*{Thành viên nhóm}
+\addcontentsline{toc}{section}{Thành viên nhóm}
+% Họ tên, mã sinh viên và tên GitHub lấy từ team.json của repo. Mỗi người tự điền cột "Đóng góp chính".
+
+% Cột GitHub dùng \small và rộng hơn (0.22, lấy 0.02 từ cột họ tên) để tên GitHub dài không gây Overfull.
+\begin{longtable}{@{}>{\small\raggedright\arraybackslash}p{0.22\textwidth}P{0.25\textwidth}P{0.17\textwidth}P{0.27\textwidth}@{}}
+\toprule
+\textbf{Tên GitHub} & \textbf{Họ tên chính thức} &
+\textbf{Mã sinh viên} & \textbf{Đóng góp chính} \\
+\midrule
+\endhead
+\texttt{nguyenthetai0012} & Nguyễn Thế Tài & 23001926 & [Điền đóng góp] \\
+\texttt{transuong630-web} & Trần Thị Minh Sương & 23001924 & [Điền đóng góp] \\
+\texttt{NguyenThaiAn2810} & Nguyễn Thái An & 23001820 & [Điền đóng góp] \\
+\texttt{ngochongnguyen} & Nguyễn Thị Hồng Ngọc & 23001910 & [Điền đóng góp] \\
+\bottomrule
+\end{longtable}
+
+\tableofcontents
+\newpage
+
+\input{sections/01-tom-tat}
+\input{sections/02-bai-toan}
+\input{sections/03-boi-canh}
+\input{sections/04-phuong-phap}
+\input{sections/04-1-du-lieu}
+\input{sections/04-2-tien-xu-ly}
+\input{sections/04-3-cac-phuong-phap}
+\input{sections/04-4-thuoc-do}
+\input{sections/05-trien-khai}
+\input{sections/06-ket-qua}
+\input{sections/07-gioi-han}
+\input{sections/08-thay-doi}
+\input{sections/09-dong-gop-ai}
+\input{sections/10-ket-luan}
+\input{sections/11-tai-lieu-tham-khao}
+
+\appendix
+\input{sections/12-phu-luc-a}
+
+\end{document}

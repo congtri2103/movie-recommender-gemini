@@ -1,0 +1,16 @@
+% Mục 6. Kết quả và thảo luận (tiêu đề; mỗi người viết trong file con của mình)
+% Phụ trách: Sương (RMSE/MAE/P@10), An (cold-start, P@10 thấp của KNN)
+% Nguồn: report/main-vi.tex (transuong630-web, PR #9), dòng 128–129.
+% Thân gốc (dòng 129) đã lỗi thời: nói "chưa có CSV kết quả". Nay đã có kết quả chính thức
+% (project/results/official), nên thân mục được thay bằng placeholder cho từng người.
+%
+% Nội dung gốc (lỗi thời, không hiển thị):
+% Chưa có CSV kết quả hoặc đầu ra thực nghiệm được lưu trong repo tại thời điểm soạn bản này. Vì vậy, phần này sẽ được bổ sung sau khi chạy pipeline; hiện chưa đưa số liệu hay kết luận định lượng.
+%
+% Bảng sinh tự động từ CSV chính thức (python project/src/make_report_tables.py), dùng bằng:
+%   \input{tables/quality}   % RMSE, MAE, Precision@10
+%   \input{tables/timing}    % thời gian fit và độ trễ gợi ý
+%   \input{tables/cold_start}
+\section{Kết quả và thảo luận}
+\input{sections/06-1-chat-luong}
+\input{sections/06-2-cold-start-knn}

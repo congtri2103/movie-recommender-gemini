@@ -1,0 +1,7 @@
+% Mục 4.2. Tiền xử lý và thiết lập đánh giá
+% Phụ trách: Sương
+% Nguồn: report/main-vi.tex (transuong630-web, PR #9), dòng 103–106.
+\subsection{Tiền xử lý và thiết lập đánh giá}
+Mỗi fold được xử lý độc lập. Theo protocol của nhóm, các thống kê và mô hình chỉ được khớp trên phần train. Khi tạo danh sách gợi ý cho người dùng, các phim đã được người đó đánh giá trong train bị loại khỏi tập ứng viên. Mã kiểm tra dữ liệu xác nhận các điểm đánh giá nằm trong khoảng 1--5, không có cặp người dùng--phim trùng lặp trong cùng một phần dữ liệu, không có cặp train/test bị lặp và mọi mã phim đều có metadata tương ứng.
+
+Đối với xếp hạng, điểm đánh giá từ 4 trở lên trong test được xem là phim liên quan. Protocol định nghĩa tập người dùng đủ điều kiện là những người có lịch sử trong train và có ít nhất một phim liên quan trong test. Phim không được đánh giá trong test được xem là không liên quan trong phép tính offline; đây là giả định của protocol, không đồng nghĩa người dùng không thích phim đó.
