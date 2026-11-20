@@ -69,7 +69,7 @@ All models follow the same evaluation protocol:
 - Training time and recommendation latency are measured separately.
 - Model parameters and random seeds are fixed in the shared configuration. Test results are not used for parameter tuning.
 
-The cold-start experiment retains five randomly selected training ratings for each of 50 selected users in every fold and evaluates four models: Popularity, Content-Based, User-KNN, and Item-KNN.
+The cold-start experiment selects 50 users using the configured random seed (42), keeping the same set of users across all five folds. For each selected user, five training ratings are randomly sampled and retained in each fold, while the remaining training ratings of these users are excluded from model training. The experiment evaluates four models: Popularity, Content-Based, User-KNN, and Item-KNN.
 
 For additional implementation details, see [`project/README.md`](./project/README.md).
 
@@ -281,7 +281,7 @@ The repository contains two Streamlit implementations. The recommended applicati
 
 **Primary application:** `project/app/streamlit_app.py`
 
-The primary demo is the shared implementation introduced in PR #15. It has been tested and selected as the recommended application for the project.
+The primary demo is the shared implementation merged into the main branch in commit 04708a3. It has been tested and selected as the recommended application for the project.
 
 It provides:
 

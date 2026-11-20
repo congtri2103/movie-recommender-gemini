@@ -4,15 +4,22 @@
 from __future__ import annotations
 
 import csv
+import sys
 from pathlib import Path
 
 import matplotlib.pyplot as plt
-
+import pandas as pd
 
 # Resolve paths relative to the repository root.
 ROOT = Path(__file__).resolve().parents[1]
 OFFICIAL_DIR = ROOT / "project" / "results" / "official"
 FIGURES_DIR = ROOT / "report" / "figures"
+
+# Reuse the official CSV validation logic from the report-table generator.
+sys.path.insert(0, str(ROOT / "project" / "src"))
+
+from config import load_config
+from make_report_tables import InputError, validate_inputs
 
 
 MODEL_ORDER = [
@@ -43,6 +50,46 @@ COLD_START_MODELS = {
 }
 
 
+def validate_official_inputs() -> None:
+    """Validate official CSVs against configured folds and summary statistics."""
+    config_path = ROOT / "project" / "configs" / "default.yaml"
+    config = load_config(config_path)
+    folds = config.get("folds")
+
+    if not folds:
+        raise ValueError(
+            "Configuration does not contain a valid folds list."
+        )
+
+    summary_path = OFFICIAL_DIR / "baseline_summary.csv"
+    per_fold_path = OFFICIAL_DIR / "baseline_per_fold.csv"
+    cold_path = OFFICIAL_DIR / "cold_start_results.csv"
+
+    for path in (summary_path, per_fold_path, cold_path):
+        if not path.is_file():
+            raise FileNotFoundError(
+                f"Official results file not found: {path}"
+            )
+
+    summary = pd.read_csv(summary_path)
+    per_fold = pd.read_csv(per_fold_path)
+    cold = pd.read_csv(cold_path)
+
+    try:
+        validate_inputs(
+            summary,
+            per_fold,
+            cold,
+            list(folds),
+        )
+    except InputError as exc:
+        raise ValueError(
+            f"Official benchmark CSV validation failed: {exc}"
+        ) from exc
+
+    print("Official benchmark CSV validation: PASSED.")
+
+
 def load_csv(filename: str) -> list[dict[str, str]]:
     """Read a committed official benchmark CSV."""
     local_path = OFFICIAL_DIR / filename
@@ -53,7 +100,9 @@ def load_csv(filename: str) -> list[dict[str, str]]:
         )
 
     with local_path.open(
-        "r", encoding="utf-8-sig", newline=""
+        "r",
+        encoding="utf-8-sig",
+        newline="",
     ) as file:
         return list(csv.DictReader(file))
 
@@ -122,13 +171,17 @@ def validate_data(
 
     for row in summary:
         for column in required_summary_columns:
-            if row.get("model") == "popularity" and column in (
-                "rmse_mean",
-                "rmse_std",
-                "mae_mean",
-                "mae_std",
+            if (
+                row.get("model") == "popularity"
+                and column in {
+                    "rmse_mean",
+                    "rmse_std",
+                    "mae_mean",
+                    "mae_std",
+                }
             ):
                 continue
+
             number(row, column)
 
     for row in cold:
@@ -256,17 +309,31 @@ def plot_precision_comparison(
     ax.tick_params(axis="x", rotation=20)
     ax.grid(axis="y", alpha=0.3)
 
-    for bar, value in zip(bars, values):
+    # Place labels above the error bars to avoid overlap.
+    for bar, value, error in zip(bars, values, errors):
         ax.annotate(
             f"{value:.2f}%",
-            (bar.get_x() + bar.get_width() / 2, bar.get_height()),
-            xytext=(0, 4),
+            (
+                bar.get_x() + bar.get_width() / 2,
+                bar.get_height() + error,
+            ),
+            xytext=(0, 5),
             textcoords="offset points",
             ha="center",
+            va="bottom",
             fontsize=8,
         )
 
-    fig.tight_layout()
+    fig.text(
+        0.5,
+        0.01,
+        "Global Mean and User Mean both achieve 5.15% due to "
+        "movie-ID tie-breaking, not meaningful personalized ranking.",
+        ha="center",
+        fontsize=9,
+    )
+
+    fig.tight_layout(rect=[0, 0.05, 1, 1])
     save_figure(fig, "precision_comparison.png")
 
 
@@ -356,7 +423,7 @@ def plot_runtime_comparison(
 def plot_cold_start(
     cold: list[dict[str, str]],
 ) -> None:
-    """Plot cold-start Precision@10 for four models over five folds."""
+    """Plot cold-start Precision@10 as individual points across folds."""
     if not cold:
         raise ValueError("Cold-start CSV contains no data rows.")
 
@@ -383,11 +450,10 @@ def plot_cold_start(
             for row in cold
         ]
 
-        ax.plot(
+        ax.scatter(
             folds,
             values,
-            marker="o",
-            linewidth=2,
+            s=55,
             label=label,
         )
 
@@ -418,15 +484,18 @@ def plot_cold_start(
 
 def main() -> None:
     """Load official results and generate all four figures."""
-    FIGURES_DIR.mkdir(
-        parents=True,
-        exist_ok=True,
-    )
+    # Validate official CSVs before generating any figures.
+    validate_official_inputs()
 
     summary = load_csv("baseline_summary.csv")
     cold = load_csv("cold_start_results.csv")
 
     validate_data(summary, cold)
+
+    FIGURES_DIR.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
 
     plot_error_comparison(summary)
     plot_precision_comparison(summary)
