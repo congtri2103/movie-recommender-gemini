@@ -1,0 +1,40 @@
+% Mục 6 — biểu đồ tổng hợp kết quả
+% Phụ trách: Tài. Hình do report/make_report_figures.py tạo từ project/results/official (không gõ tay số nào).
+% Nếu Sương đã chèn bảng quality/timing trong 06-1, các hình dưới đây bổ sung cho bảng, không thay thế.
+\subsection{Biểu đồ tổng hợp}
+Các hình dưới đây được vẽ từ cùng các tệp CSV chính thức với các bảng, bằng script \path{report/make_report_figures.py}. Thanh sai số và vạch xám là độ lệch chuẩn giữa năm fold; màu xanh dành cho bốn phương pháp chính, màu xám có vân dành cho các baseline tham chiếu.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig_sai_so.pdf}
+\caption{RMSE và MAE (thấp hơn là tốt hơn). SVD thấp nhất, theo sau là Item-KNN và User-KNN; Content-Based chỉ nhỉnh hơn User mean một chút.}
+\label{fig:sai-so}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig_precision.pdf}
+\caption{Precision@10 (cao hơn là tốt hơn). Popularity cao nhất, sau đó là SVD; hai mô hình KNN gần bằng không. Điểm của Global mean và User mean chỉ phản ánh thứ tự theo mã phim khi hòa điểm.}
+\label{fig:precision}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig_doi_trong.pdf}
+\caption{Đánh đổi giữa sai số dự đoán điểm (RMSE) và chất lượng danh sách Top-10 (Precision@10). Không mô hình nào đứng đầu cả hai tiêu chí: hai mô hình KNN có RMSE thấp nhưng Precision@10 gần bằng không.}
+\label{fig:doi-trong}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig_thoi_gian.pdf}
+\caption{Thời gian huấn luyện và độ trễ gợi ý trung vị (thang logarit). Độ trễ của hai mô hình KNN lớn hơn các mô hình còn lại khoảng hai bậc độ lớn. Số đo dao động khoảng $\pm 30\%$ giữa các lần chạy nên chỉ đọc theo thứ bậc độ lớn.}
+\label{fig:thoi-gian}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig_cold_start.pdf}
+\caption{Precision@10 trong thí nghiệm cold-start (mỗi người dùng chỉ giữ 5 đánh giá train). Chỉ có 28--47 người dùng đủ điều kiện mỗi fold nên các chấm theo từng fold phân tán rộng.}
+\label{fig:cold-start}
+\end{figure}

@@ -1,6 +1,47 @@
 % Phụ lục A
 % Phụ trách: Tài
-% Nguồn: report/main-vi.tex (transuong630-web, PR #9), dòng 151–153; \appendix đặt trong main.tex.
-% TODO(Tài)
-\section{Phụ lục (nếu cần)}
-\placeholder{(Phụ trách: Tài) Chỉ thêm kết quả bổ sung, cấu hình hoặc hướng dẫn kỹ thuật hữu ích. Có thể bỏ toàn bộ phụ lục nếu không cần.}
+% Nguồn: project/configs/default.yaml, project/results/official/RUN_INFO.md.
+% Lệnh dùng PowerShell; <REPO> và <DATA_DIR> là đường dẫn trên máy người chạy.
+\section{Cấu hình và lệnh chạy lại thí nghiệm}
+
+\subsection{Cấu hình dùng chung}
+Các siêu tham số dưới đây được cố định trong \texttt{project/configs/default.yaml} trước khi đánh giá và không được chỉnh theo kết quả test.
+
+\begin{center}
+\begin{tabular}{@{}lP{0.62\textwidth}@{}}
+\toprule
+Thành phần & Giá trị \\
+\midrule
+Seed & 42 \\
+Các fold & u1--u5 \\
+Khoảng điểm & $[1, 5]$ \\
+Precision@10 & $K=10$, phim liên quan khi điểm test $\ge 4$ \\
+Độ trễ gợi ý & 50 người dùng đầu tiên có trong train của mọi fold; trung vị của 3 lần lặp \\
+Cold-start & 50 người dùng cố định, giữ 5 đánh giá train mỗi người \\
+Content-Based & \texttt{features: genres}, chuẩn hóa L2, $k=40$ \\
+User-KNN, Item-KNN & $k=40$, $k_{\min}=1$, cosine \\
+SVD & 100 nhân tố, 20 epoch, tốc độ học 0.005, điều chuẩn 0.02 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Môi trường lần chạy chính thức}
+Lần chạy chính thức (commit \texttt{75aa583}, ngày 19/11/2026) dùng Python 3.11.9 trong môi trường ảo cố định (\texttt{pip\_freeze.txt}), Windows 11 Pro, CPU Intel Core i5-13420H (8 nhân), RAM 15.7 GB. Trước lần chạy, bộ kiểm thử đạt 110 ca; bộ hiện tại có 123 ca. Kết quả nằm trong \texttt{project/results/official/} cùng \texttt{RUN\_INFO.md} (lệnh, thời gian, SHA-256 của các tệp).
+
+\subsection{Lệnh chạy lại}
+Chạy từ thư mục gốc repository, với \texttt{\$data} là thư mục chứa \texttt{u1.base}--\texttt{u5.test} và \texttt{u.item}, và \texttt{\$out} là thư mục kết quả nằm ngoài repository.
+\begin{verbatim}
+python project\src\run_eval.py --data-dir $data `
+  --config project\configs\default.yaml `
+  --model-module content_based --model-module svd --model-module knn `
+  --models popularity global_mean user_mean `
+          content_based svd user_knn item_knn `
+  --output-dir $out
+
+$env:PYTHONIOENCODING = "utf-8"
+python project\src\run_cold_start.py --data-dir $data --output-dir $out
+\end{verbatim}
+Trên Windows, khi ghi đầu ra của chương trình cold-start ra tệp cần đặt biến môi trường \texttt{PYTHONIOENCODING} thành \texttt{utf-8}, vì chương trình in một dòng tiêu đề tiếng Việt.
+
+\subsection{Kiểm tra tái lập}
+Chạy lại toàn bộ \texttt{run\_eval.py} trên một môi trường khác (Python 3.12.10, NumPy 2.5.4) cho tất cả các cột chất lượng của \texttt{baseline\_summary.csv} khớp với kết quả chính thức trong sai số $10^{-9}$. Thí nghiệm cold-start khớp với sai lệch tối đa khoảng $10^{-16}$. Các số đo thời gian khác nhau giữa các lần chạy khoảng $\pm 30\%$, nên chỉ dùng để so thứ bậc độ lớn. Phép so sánh này mới thực hiện trên bảng tổng hợp, chưa thực hiện trên kết quả từng fold.
