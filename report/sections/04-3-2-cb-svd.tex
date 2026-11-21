@@ -24,4 +24,4 @@ SVD là phân rã ma trận có hệ số chệch, huấn luyện bằng SGD, d�
 \]
 Siêu tham số cố định theo cấu hình: \(100\) nhân tố, \(20\) epoch, tốc độ học \(0.005\), hệ số điều chuẩn \(0.02\) và seed \(42\) (các giá trị này trùng với mặc định của scikit-surprise; nhóm không tinh chỉnh chúng). Dự đoán điểm chỉ dựa trên mô hình khi cả người dùng lẫn phim xuất hiện trong train của fold; trường hợp còn lại dùng quy tắc dự phòng chung, để phim chưa từng thấy không nhận ước lượng chỉ có độ chệch mà các phương pháp khác không có.
 
-Điểm xếp hạng được tính từ các nhân tố đã học và không bị cắt về khoảng \([1.5]\), để các ước lượng vượt quá 5 vẫn giữ nguyên thứ tự; việc cắt chỉ áp dụng cho dự đoán điểm. Người dùng không có trong train, và phim chưa xuất hiện trong train, nhận điểm bằng điểm dự phòng của người dùng.
+Điểm xếp hạng được tính từ các nhân tố đã học và không bị cắt về khoảng \([1,5]\), để các ước lượng vượt quá 5 vẫn giữ nguyên thứ tự; việc cắt chỉ áp dụng cho dự đoán điểm. Người dùng không có trong train, và phim chưa xuất hiện trong train, nhận điểm bằng điểm dự phòng của người dùng.
