@@ -7,7 +7,7 @@ Ký hiệu $r_j$ là rating thật, $\hat r_j$ là dự đoán và $L_u$ là dan
 \mathrm{MAE}=\frac{1}{n}\sum_{j=1}^{n}|r_j-\hat r_j|,
 \quad P@10(u)=\frac{|L_u\cap R_u|}{10}.
 \]
-Ở đây $R_u$ chỉ gồm phim relevant được quan sát trong test. Ví dụ, nếu ba trong mười phim gợi ý thuộc $R_u$, Precision@10 của user là $3/10=0{,}3$. Chỉ số báo cáo là trung bình các giá trị này trên những user đủ điều kiện, sau đó được tổng hợp qua fold; ví dụ không phải kết quả thực nghiệm.
+Ở đây $R_u$ chỉ gồm phim relevant được quan sát trong test. Ví dụ, nếu ba trong mười phim gợi ý thuộc $R_u$, Precision@10 của user là $3/10=0.3$. Chỉ số báo cáo là trung bình các giá trị này trên những user đủ điều kiện, sau đó được tổng hợp qua fold; ví dụ không phải kết quả thực nghiệm.
 
 Một phim không có bằng chứng relevant trong test được tính là không relevant theo protocol, dù ngoài thực tế người dùng có thể thích phim đó. Đây là đánh giá offline trên quan sát thưa, không phải đánh giá phản hồi thực. Mỗi chỉ số được tổng hợp theo trung bình và độ lệch chuẩn mẫu qua năm fold; user trong các fold có thể khác nhau.
 
