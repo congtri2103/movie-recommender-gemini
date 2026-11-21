@@ -1,5 +1,7 @@
 # AI Usage
+
 This file documents the AI tools used during the project, their purposes, the outputs retained, and the methods used to review and verify those outputs.
+
 | Tool | Purpose | Output used | How it was checked |
 | --- | --- | --- | --- |
 | Claude Code | Drafted the shared recommender API, experiment config, dependencies, and ignore rules (branch `codex/shared-api-config`, Refs #4) | `.gitignore`, `requirements.txt`, `project/configs/default.yaml`, `project/src/config.py`, `project/src/recommender.py`, `project/tests/test_recommender.py`, `project/README.md` | The submitter read the full diff and ran `pytest -q project/tests` (6 passed) in a fresh virtual environment installed from `requirements.txt` |
@@ -8,4 +10,5 @@ This file documents the AI tools used during the project, their purposes, the ou
 | Claude Code | Drafted the minimal Streamlit demo and its helper functions and tests (branch `codex/demo-streamlit`, Refs #6) | `project/src/demo_utils.py`, `project/app/streamlit_app.py`, `project/tests/test_demo_utils.py`, `project/README.md` | The submitter read the full diff, ran `pytest -v -W error::RuntimeWarning project/tests`, and ran the app locally with `streamlit run project/app/streamlit_app.py` |
 | ChatGPT (OpenAI) | Assisted Nguyen Thi Hong Ngoc with documentation planning and drafting, reproducibility instructions, command verification, and the development of a Python script for generating charts from official benchmark CSV files | `README.md`, `project/README.md`, `report/generate_official_charts.py`, and four generated PNG figures in `report/figures/` | Commands were cross-checked against the runner argument definitions and official `RUN_INFO.md`. The chart-generation script was executed using official CSV data from the official-results Git branch. All four PNG figures were regenerated successfully. An independent reviewer confirmed that the regenerated figures matched pixel-for-pixel in their environment. |
 | ChatGPT (OpenAI) | Assisted with updates to the Streamlit application and optimization of KNN neighbor scoring, including the `_estimate_inner_fast()` and `_score()` methods | `project/app/app.py`, `project/src/knn.py` | The changes were reviewed against the Git diffs. The KNN test suite passed with 11 tests (`python -m pytest -q project/tests/test_knn.py`); the dedicated fast-ranking test file, `project/tests/test_knn_fast_ranking.py`, passed all 64 test cases. The full project test suite passed with 123 tests (`python -m pytest -q project/tests`). |
+
 AI-generated suggestions and code were reviewed and tested by project members. All final project decisions, validation activities, and submitted changes remain the responsibility of the team.
