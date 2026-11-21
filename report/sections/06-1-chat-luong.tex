@@ -1,5 +1,5 @@
 \subsection{Chất lượng dự đoán và gợi ý}
-Bảng \ref{tab:quality} được sinh tự động từ các CSV trong \texttt{project/results/official/}; nguồn ghi trong \texttt{RUN\_INFO.md} là lần chạy code commit \texttt{75aa583}, MovieLens 100K và cấu hình mặc định, với các fold u1--u5. Bộ kết quả được đưa vào \texttt{main} qua PR \#18. Mỗi ô là trung bình và độ lệch chuẩn mẫu của chỉ số qua năm fold.
+Bảng \ref{tab:quality} được sinh tự động từ các CSV trong \texttt{project/results/official/}; nguồn ghi trong \texttt{RUN\_INFO.md} là lần chạy code commit \texttt{75aa583}, MovieLens 100K và cấu hình mặc định, với các fold u1--u5. Mỗi ô là trung bình và độ lệch chuẩn mẫu của chỉ số qua năm fold.
 \input{tables/quality}
 
 Trong bộ kết quả này, SVD có RMSE và MAE trung bình thấp nhất trong các phương pháp dự đoán điểm; Popularity có Precision@10 trung bình cao nhất trong các phương pháp xếp hạng được trình bày. Điều đó không có nghĩa Popularity dự đoán rating tốt nhất: phương pháp này chỉ xếp theo số lượt đánh giá và không tạo dự đoán điểm. RMSE/MAE và Precision@10 đo những nhiệm vụ khác nhau.

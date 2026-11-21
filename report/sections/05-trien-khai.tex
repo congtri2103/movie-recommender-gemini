@@ -21,14 +21,16 @@ pip install -r requirements.txt
 
 \subsection{Quy trình chạy thực nghiệm}
 
-Dự án cung cấp hai bộ chạy chính là \texttt{run\_eval.py} và \texttt{run\_cold\_start.py}. Cấu hình sử dụng trong lần chạy chính thức là \texttt{project/configs/default.yaml}. Các lệnh được thực hiện từ thư mục gốc repository; \texttt{DATA\_DIR} cần được thay bằng đường dẫn thực tế tới thư mục MovieLens 100K đã giải nén.
+Dự án cung cấp hai bộ chạy chính là \texttt{run\_eval.py} và \texttt{run\_cold\_start.py}. Cấu hình sử dụng trong lần chạy chính thức là \texttt{project/configs/default.yaml}. Các lệnh dưới đây chạy trong PowerShell từ thư mục gốc repository. Thay đường dẫn ví dụ bằng thư mục MovieLens 100K thực tế. Kết quả kiểm tra được ghi vào một thư mục mới ngoài repository để không ghi đè CSV chính thức.
 
 Bộ chạy đánh giá thông thường thực hiện bảy mô hình trên năm folds: Popularity, Global Mean, User Mean, Content-Based, SVD, User-KNN và Item-KNN. Các mô-đun Content-Based, SVD và KNN được nạp để đăng ký mô hình trước khi chạy:
 
 \begin{verbatim}
-python project/src/run_eval.py --data-dir DATA_DIR `
+$data = "C:\path\to\ml-100k"
+$out = Join-Path $env:TEMP ("movielens-check-" + [guid]::NewGuid())
+python project/src/run_eval.py --data-dir "$data" `
   --config project/configs/default.yaml `
-  --output-dir project/results/official `
+  --output-dir "$out" `
   --model-module content_based --model-module svd `
   --model-module knn `
   --models popularity global_mean user_mean content_based svd user_knn item_knn
@@ -38,18 +40,18 @@ Thí nghiệm cold-start được thực hiện riêng:
 
 \begin{verbatim}
 $env:PYTHONIOENCODING = "utf-8"
-python project/src/run_cold_start.py --data-dir DATA_DIR `
-  --output-dir project/results/official
+python project/src/run_cold_start.py --data-dir "$data" `
+  --output-dir "$out"
 \end{verbatim}
 
-Thiết lập UTF-8 được sử dụng khi chuyển đầu ra của chương trình cold-start ra tệp log trên Windows nhằm tránh lỗi mã hóa tại phần tiêu đề tiếng Việt. Kết quả thực nghiệm được lưu dưới dạng CSV trong \texttt{project/results/official/}; thông tin về môi trường, lệnh chạy và quá trình thực nghiệm được ghi lại trong \texttt{RUN\_INFO.md}.
+Thiết lập UTF-8 được sử dụng khi chuyển đầu ra của chương trình cold-start ra tệp log trên Windows nhằm tránh lỗi mã hóa tại phần tiêu đề tiếng Việt. Kết quả chính thức đã lưu trong \texttt{project/results/official/}; thông tin về môi trường, lệnh chạy và quá trình thực nghiệm được ghi lại trong \texttt{RUN\_INFO.md}. Lần chạy kiểm tra ở trên ghi CSV vào thư mục riêng \texttt{\$out}.
 
 \subsection{Ứng dụng minh họa}
 
 Ứng dụng demo chính được triển khai bằng Streamlit tại \texttt{project/app/streamlit\_app.py}, với giao diện tiếng Việt. Sau khi cài đặt thư viện và chuẩn bị dữ liệu, ứng dụng có thể được khởi chạy từ thư mục gốc repository:
 
 \begin{verbatim}
-$env:ML100K_DIR = "DATA_DIR"
+$env:ML100K_DIR = "C:\path\to\ml-100k"
 streamlit run project/app/streamlit_app.py
 \end{verbatim}
 
