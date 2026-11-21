@@ -7,7 +7,6 @@ by the project, including their versions or access dates where relevant.
 | --- | --- | --- | --- |
 | MovieLens 100K | https://grouplens.org/datasets/movielens/100k/ |  | Download locally; do not commit dataset files. Follow the dataset's usage conditions. |
 | Python | https://www.python.org/downloads/release/python-3119/ | 3.11.9 (64-bit) | Dùng chung cho cả nhóm. |
-
 | scikit-surprise | https://surpriselib.com/ | 1.1.5 | KNN and SVD. |
 | scikit-learn | https://scikit-learn.org/ | 1.9.1 | TF-IDF and model utilities. |
 | NumPy | https://numpy.org/ | 2.4.6 | Numerical arrays. |
