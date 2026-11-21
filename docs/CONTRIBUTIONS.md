@@ -7,7 +7,7 @@ documentation, and presentation. Update this file as work is completed.
 |-|-|-|
 |Nguyen The Tai|Shared API and configuration, Content-Based and SVD, official run, primary demo and report integration.|PR #10, #11, #15, #18, #23.|
 |Tran Thi Minh Suong|Data loading and validation, baselines and evaluation runner, review and report sections.|PR #2, #3, #12; commit 1d566d7.|
-|Nguyen Thai An|User-KNN, Item-KNN, cold-start experiment and report sections.|PR #16, #22, #25.|
+|Nguyen Thai An|Implemented User-KNN and Item-KNN (`knn.py`), the cold-start experiment (`run_cold_start.py`), and the training-only Top-10 list composition check script and unit tests (`check_knn_list_composition.py`, `test_knn_list_composition.py`); reviewed official results and report table generation; authored the KNN and cold-start report sections (`04-3-3-knn.tex`, `06-2-cold-start-knn.tex`).|PR #14 (merged via #16), #25; reviews on #18, #19; `project/src/knn.py`, `project/src/run_cold_start.py`, `project/src/check_knn_list_composition.py`, `project/tests/test_knn_list_composition.py`, `report/sections/04-3-3-knn.tex`, `report/sections/06-2-cold-start-knn.tex`.|
 
 |Nguyen Thi Hong Ngoc|Updated the alternative Streamlit application; optimized KNN neighbor scoring, including the fast ranking path; compared benchmark results; generated visualizations from official benchmark CSV files; and worked on reproducibility documentation and metric checks.|Branch `feature/demo` (commits `42c987b`, `630f3da`, and merge commit `b07c971`); commit `f19282d`; `project/app/app.py`; `project/src/knn.py`; `report/generate_official_charts.py`; `report/figures/`; README updates.|
 
