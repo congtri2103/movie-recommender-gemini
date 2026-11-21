@@ -32,6 +32,7 @@
     \ifnum\insertframenumber>1
       \draw[husred,line width=1.4pt] ([xshift=7mm,yshift=-16mm]current page.north west) -- ([xshift=-18mm,yshift=-16mm]current page.north east);
       \draw[huslight,line width=1.4pt] ([xshift=-18mm,yshift=-16mm]current page.north east) -- ([xshift=-18mm,yshift=8mm]current page.south east);
+      \node[anchor=north east,inner sep=0pt] at ([xshift=-3mm,yshift=-1mm]current page.north east) {\includegraphics[height=13mm,keepaspectratio]{hus-logo.png}};
       \node[anchor=north west,text=husred,align=left,font=\fontsize{5}{6}\selectfont] at ([xshift=-16mm,yshift=-20mm]current page.north east) {MAT1206E\\[1mm]Movie\\Recommender\\[3mm]\speaker\\[5mm]Bài toán\\[1mm]Phương pháp\\[1mm]Dữ liệu\\và đánh giá\\[1mm]Kết quả\\[1mm]Demo};
       \node[circle,draw=huslight,text=husred,inner sep=1.2pt,font=\fontsize{5}{6}\selectfont] at ([xshift=-18mm,yshift=8mm]current page.south east) {\insertframenumber};
     \fi
@@ -56,7 +57,8 @@
   Nguyễn Thái An \quad Nguyễn Thị Hồng Ngọc\par}
   \vspace{5mm}
   {\small Trường Đại học Khoa học Tự nhiên, ĐHQGHN\par}
-  \vspace{5mm}
+  \vspace{2mm}
+  \includegraphics[height=13mm,keepaspectratio]{hus-logo.png}\par
 \end{frame}
 
 \begin{frame}{Nội dung}
@@ -132,7 +134,7 @@
 
 \talk{An}
 \begin{frame}{User-KNN và Item-KNN}
-\begin{columns}[T]
+\begin{columns}[T,onlytextwidth]
 \begin{column}{.49\textwidth}
   {\color{husred}\large User-KNN}
   \begin{itemize}
