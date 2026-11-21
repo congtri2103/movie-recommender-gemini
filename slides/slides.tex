@@ -82,6 +82,15 @@
   \item \textbf{Mục tiêu:} so sánh Popularity, Content-Based, User-KNN, Item-KNN và SVD.
   \item Hai baseline điểm trung bình được dùng làm mốc dự đoán rating.
 \end{itemize}
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\scriptsize,align=center},node distance=5mm]
+  \node[draw=husred,rounded corners,fill=husgold,minimum width=25mm,minimum height=9mm] (history) {Lịch sử đánh giá};
+  \node[draw=husred,rounded corners,fill=husgold,right=of history,minimum width=25mm,minimum height=9mm] (model) {Mô hình gợi ý};
+  \node[draw=husred,rounded corners,fill=husgold,right=of model,minimum width=25mm,minimum height=9mm] (list) {Danh sách\\phim mới};
+  \draw[->,husred,thick] (history)--(model);
+  \draw[->,husred,thick] (model)--(list);
+\end{tikzpicture}
+\end{center}
 \begin{block}{Phạm vi}
   Đánh giá offline trên MovieLens 100K và demo Streamlit chạy cục bộ.
 \end{block}
@@ -230,6 +239,24 @@ Tỷ lệ & 88.0\% & 85.8\%\\
   \item Mỗi mô hình lần lượt học và được đánh giá trên cả năm fold.
   \item Tập ứng viên: toàn danh mục trừ phim user đã chấm trong train.
 \end{itemize}
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\scriptsize},x=13mm,y=4.5mm]
+  \foreach \row in {1,...,5} {
+    \node[anchor=east] at (-.2,-\row) {Fold \row};
+    \foreach \col in {1,...,5} {
+      \ifnum\row=\col
+        \fill[husred] (\col-1,-\row-.32) rectangle ++(.91,.64);
+      \else
+        \fill[huslight] (\col-1,-\row-.32) rectangle ++(.91,.64);
+      \fi
+    }
+  }
+  \fill[huslight] (5.7,-2) rectangle ++(.35,.55); \node[anchor=west] at (6.1,-1.73) {Train};
+  \fill[husred] (5.7,-3.2) rectangle ++(.35,.55); \node[anchor=west] at (6.1,-2.93) {Test};
+\end{tikzpicture}
+
+{\scriptsize Sơ đồ minh họa vị trí tập test qua năm fold.}
+\end{center}
 \begin{block}{Không nhầm}
   Năm fold không phải năm mô hình: mỗi mô hình có năm lần đánh giá.
 \end{block}
@@ -268,8 +295,18 @@ Với \(n\) rating test, \(r_j\) là điểm thật và \(\hat r_j\) là điểm
   \[
   P@10(u)=\frac{|L_u\cap R_u|}{10}.
   \]
-  \item Ví dụ: 3 phim liên quan trong Top-10 \(\Rightarrow P@10=0.3\).
 \end{itemize}
+\begin{center}
+\begin{tikzpicture}[x=7.5mm,every node/.style={font=\scriptsize}]
+  \foreach \i in {1,...,10} {
+    \ifnum\i<4 \fill[husred] (\i-1,0) rectangle ++(.85,.7);
+    \else \fill[huslight] (\i-1,0) rectangle ++(.85,.7); \fi
+    \node[text=white] at (\i-.575,.35) {\i};
+  }
+\end{tikzpicture}
+
+{\scriptsize Ví dụ minh họa: 3 phim liên quan trong Top-10 \(\Rightarrow P@10=0.3\).}
+\end{center}
 \begin{block}{Giới hạn offline}
   Phim không được xác nhận liên quan trong test được tính không liên quan theo protocol, dù user có thể thích ngoài thực tế.
 \end{block}
