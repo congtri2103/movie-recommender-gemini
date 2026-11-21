@@ -60,3 +60,4 @@ Thumbs.db
 /project/results/all_models_5fold_*.csv
 /project/results/knn_5fold_comparison.csv
 /project/configs/benchmark_fold*.yaml
+/project/results/reproduced/

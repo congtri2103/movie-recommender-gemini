@@ -1,6 +1,6 @@
 # Movie Recommendation System
 
-MAT1206E mini-project comparing collaborative filtering and content-based filtering on the MovieLens 100K dataset.
+MAT1206E mini-project implementing and evaluating recommendation models on the MovieLens 100K dataset. The project compares popularity-based, content-based, and collaborative-filtering approaches using a shared evaluation protocol and five predefined train/test folds.
 
 ## Group information
 
@@ -9,53 +9,342 @@ MAT1206E mini-project comparing collaborative filtering and content-based filter
 
 See [`team.json`](./team.json) for the group roster.
 
-## Current working plan
+## Project overview
 
-The group is preparing a local, reproducible comparison of five ranking approaches: a popularity baseline, content-based filtering (TF-IDF and cosine similarity on movie genres), user-based KNN, item-based KNN, and SVD. The first content-based version uses genres; movie titles are an optional extension. MovieLens 100K has no separate keywords field, so the project does not treat genres or titles as keyword metadata.
+The project implements seven recommendation models:
 
-The planned evaluation uses the dataset's five supplied train/test folds. It will report rating prediction errors (RMSE and MAE) where a method produces rating predictions, Precision@10 for ranked recommendations, and training time and recommendation latency separately. The local Streamlit demo is planned to recommend up to 10 unrated movies for a selected user and show similar movies.
+1. Popularity
+2. Global Mean
+3. User Mean
+4. Content-Based Filtering
+5. Singular Value Decomposition (SVD)
+6. User-based K-Nearest Neighbours (User-KNN)
+7. Item-based K-Nearest Neighbours (Item-KNN)
 
-This is the current implementation plan, not a replacement for the submitted proposal in [`proposal/proposal.md`](./proposal/proposal.md). Any material change from that proposal should be agreed by the group and explained in the final report.
+The Content-Based model initially uses the 19 movie genre flags with TF-IDF and cosine similarity. MovieLens 100K does not provide a separate keywords field.
 
-## Current schedule and ownership (10-22 November)
+The project includes:
 
-The team plan targets submission on the evening of 21 November, ahead of the recorded course deadline of 23:59 on 22 November 2026. Confirm the latest course notice. Freeze features on 16 November and lock final CSV results on 17 November.
+- A shared recommender API.
+- A reproducible evaluation pipeline.
+- A cold-start experiment.
+- Two local Streamlit demo implementations.
+- Automated tests for data loading, metrics, recommendation models, and demo utilities.
+- Official benchmark records and reproducible result visualizations.
 
-| Owner | Main work | Handoff |
-| --- | --- | --- |
-| Nguyen The Tai | Repository setup, shared recommender API, Content-Based, SVD, proposal updates, merge/release | `.gitignore`, requirements, config, shared API, CB and SVD |
-| Tran Thi Minh Suong | Data loader, supplied folds, baselines, metrics, evaluation runner | One command for five folds; per-fold and summary CSVs |
-| Nguyen Thai An | User-KNN, Item-KNN, library installation decision, cold-start experiment | KNN adapters and cold-start results |
-| Nguyen Thi Hong Ngoc | Streamlit demo, metric sanity checks, charts, README and packaging | User recommendations and similar-movie views; reproducible setup |
+The submitted project proposal is available at [`proposal/proposal.md`](./proposal/proposal.md). Material changes from the original proposal should be agreed upon by the group and explained in the final report.
 
-All members review PRs and contribute to the report and slides. The loader and baseline are on the critical path and should be integrated by 13 November. Use the detailed handoffs and technical conventions agreed by the group as the source of truth.
+## Team ownership
 
-## Minimum shared evaluation rules
+| Owner | Main responsibilities | Main deliverables |
+|---|---|---|
+| Nguyen The Tai | Repository setup, shared recommender API, Content-Based, SVD, proposal updates, integration and release | Dependencies, configuration, shared API, Content-Based and SVD implementations |
+| Tran Thi Minh Suong | Data loader, supplied folds, baselines, metrics, evaluation runner | Data loading, metrics, per-fold and summary evaluation results |
+| Nguyen Thai An | User-KNN, Item-KNN, library installation decisions, cold-start experiment | KNN implementations and cold-start evaluation |
+| Nguyen Thi Hong Ngoc | Streamlit demo review and integration, metric sanity checks, result visualizations, documentation and packaging | Demo testing and integration, charts, README and reproducible setup instructions |
 
-Use MovieLens folds `u1`-`u5` (`ui.base` train, `ui.test` test) for every method. Generate candidates from the catalog after excluding movies rated by the user in that fold's training data; resolve ties by ascending item ID. Precision@10 uses test ratings >= 4 as relevant, averages over users with training history and at least one relevant test item, and reports eligible/excluded user counts. Unrated test-catalog items are treated as non-relevant for this offline estimate and this limitation must be stated.
+All members participate in code reviews and contribute to project documentation and presentation materials.
 
-Fit all statistics and models on training data only. Use a shared prediction fallback (user training mean, otherwise training global mean, clipped to [1, 5]) and report its usage. RMSE/MAE apply to CB, KNN, and SVD rating predictions; popularity and mean baselines are references. Measure training time separately from recommendation latency; report median latency across repeated recommendations for a fixed user set on the same machine. Keep one fixed configuration and seed per model; never tune from test results. The small cold-start test reduces each of 50 fixed users' training histories to five ratings. Diversity is optional.
+See [`docs/CONTRIBUTIONS.md`](./docs/CONTRIBUTIONS.md) for detailed contribution records and source acknowledgements.
 
-## Implementation status
+## Evaluation methodology
 
-Implementation, evaluation, demo, report, and slides are tracked as deliverables in the current plan. See [`project/README.md`](./project/README.md) for the agreed structure and evaluation protocol; update this section as working code and results are added.
+The project uses the five supplied MovieLens 100K train/test folds:
 
-## Repository structure
+- `u1.base` and `u1.test`
+- `u2.base` and `u2.test`
+- `u3.base` and `u3.test`
+- `u4.base` and `u4.test`
+- `u5.base` and `u5.test`
+
+All models follow the same evaluation protocol:
+
+- Models are trained using training data only.
+- Recommendation candidates exclude movies already rated by the user in the corresponding training fold.
+- Precision@10 considers test ratings of at least 4 as relevant.
+- Precision@10 is averaged over users who have training history and at least one relevant test item.
+- Eligible and excluded user counts are recorded.
+- Unrated movies in the test catalog are treated as non-relevant for this offline estimate. This is a limitation of the evaluation protocol.
+- RMSE and MAE are reported where rating prediction is supported.
+- Training time and recommendation latency are measured separately.
+- Model parameters and random seeds are fixed in the shared configuration. Test results are not used for parameter tuning.
+
+The cold-start experiment selects 50 users using the configured random seed (42), keeping the same set of users across all five folds. For each selected user, five training ratings are randomly sampled and retained in each fold, while the remaining training ratings of these users are excluded from model training. The experiment evaluates four models: Popularity, Content-Based, User-KNN, and Item-KNN.
+
+For additional implementation details, see [`project/README.md`](./project/README.md).
+
+## Implementation and reproducibility
+
+### Repository structure
 
 ```text
 .
-├── docs/                   # Contributions, AI usage, and external resources
+├── docs/
+│   ├── AI_USAGE.md
+│   ├── CONTRIBUTIONS.md
+│   └── EXTERNAL_RESOURCES.md
 ├── project/
-│   ├── configs/            # Shared experiment settings
-│   ├── src/                # Data loading, recommenders, metrics, and app code
-│   ├── tests/              # Checks for data, recommendations, and metrics
-│   └── README.md           # Implementation plan and eventual run commands
+│   ├── app/
+│   │   ├── streamlit_app.py
+│   │   └── app.py
+│   ├── configs/
+│   │   └── default.yaml
+│   ├── results/
+│   │   └── official/
+│   │       ├── baseline_per_fold.csv
+│   │       ├── baseline_summary.csv
+│   │       ├── cold_start_results.csv
+│   │       ├── RUN_INFO.md
+│   │       └── pip_freeze.txt
+│   ├── src/
+│   │   ├── data.py
+│   │   ├── recommender.py
+│   │   ├── metrics.py
+│   │   ├── run_eval.py
+│   │   ├── run_cold_start.py
+│   │   ├── content_based.py
+│   │   ├── knn.py
+│   │   └── svd.py
+│   ├── tests/
+│   └── README.md
 ├── proposal/
-│   └── proposal.md         # Submitted project proposal
-├── report/                 # Final report deliverable
-├── slides/                 # Final presentation deliverable
-├── team.json               # Group membership details
-└── topic-issue.md          # Public topic issue details
+│   └── proposal.md
+├── report/
+│   ├── figures/
+│   │   ├── model_error_comparison.png
+│   │   ├── precision_comparison.png
+│   │   ├── runtime_comparison.png
+│   │   └── cold_start_comparison.png
+│   └── generate_official_charts.py
+├── slides/
+├── requirements.txt
+├── team.json
+├── topic-issue.md
+└── README.md
 ```
 
-MovieLens data should be downloaded locally and must not be committed. See [`docs/EXTERNAL_RESOURCES.md`](./docs/EXTERNAL_RESOURCES.md) for the source and usage notes.
+The main project directories have the following purposes:
+
+- `docs/`: contribution records, AI usage disclosure, and external resource information.
+- `project/app/`: Streamlit demo applications.
+- `project/configs/`: shared experiment configuration.
+- `project/src/`: data loading, model implementations, metrics, and evaluation scripts.
+- `project/tests/`: automated tests.
+- `project/results/official/`: official benchmark CSV files and run metadata.
+- `report/figures/`: visualizations generated from official benchmark results.
+- `report/generate_official_charts.py`: script for regenerating benchmark visualizations.
+- `proposal/`: submitted project proposal.
+- `slides/`: presentation materials.
+
+The official benchmark directory is maintained separately from locally reproduced experiment outputs.
+
+### 1. Dataset setup
+
+Download and extract the MovieLens 100K dataset locally.
+
+The extracted directory must contain:
+
+- `u.item`
+- `u1.base` through `u5.base`
+- `u1.test` through `u5.test`
+
+Do not commit the dataset to the repository.
+
+See [`docs/EXTERNAL_RESOURCES.md`](./docs/EXTERNAL_RESOURCES.md) for the dataset source and usage notes.
+
+### 2. Python environment setup
+
+The official benchmark environment uses 64-bit Python 3.11.9.
+
+On Windows PowerShell, run the following commands from the repository root:
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+If PowerShell prevents virtual-environment activation, run:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
+.\.venv\Scripts\Activate.ps1
+```
+
+Install the required dependencies:
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+Set the path to the extracted MovieLens 100K directory:
+
+```powershell
+$env:ML100K_DIR = "data\ml-100k"
+```
+
+Use `python -m pip` rather than a standalone `pip` command to ensure that packages are installed into the active virtual environment.
+
+### 3. Automated tests
+
+Run the project test suite from the repository root:
+
+```powershell
+python -m pytest -q -W error::RuntimeWarning -p no:cacheprovider project/tests
+```
+
+The official benchmark run recorded 110 passing tests before evaluation. See `project/results/official/RUN_INFO.md` for the corresponding environment and execution details.
+
+### 4. Evaluation runner
+
+The evaluation runner evaluates seven models across the five MovieLens folds.
+
+Create a separate directory for locally reproduced results:
+
+```powershell
+New-Item -ItemType Directory -Force .\project\results\reproduced | Out-Null
+```
+
+Run the evaluation from the repository root:
+
+```powershell
+python project/src/run_eval.py `
+    --data-dir "$env:ML100K_DIR" `
+    --config project/configs/default.yaml `
+    --output-dir project/results/reproduced `
+    --model-module content_based `
+    --model-module svd `
+    --model-module knn `
+    --models popularity global_mean user_mean content_based svd user_knn item_knn
+```
+
+The runner uses `project/configs/default.yaml` unless another configuration is provided.
+
+The output directory contains the generated per-fold and summary result CSV files.
+
+### 5. Cold-start experiment
+
+The cold-start runner evaluates four models:
+
+- Popularity
+- Content-Based
+- User-KNN
+- Item-KNN
+
+The experiment reduces the training histories of selected users to five ratings while leaving other users' training data unchanged.
+
+Create the output directory if it does not already exist:
+
+```powershell
+New-Item -ItemType Directory -Force .\project\results\reproduced | Out-Null
+```
+
+On Windows, set `PYTHONIOENCODING=utf-8` when redirecting the script output to a log file. The script prints a Vietnamese summary heading, which may otherwise cause a `UnicodeEncodeError` under the default Windows console encoding.
+
+Run:
+
+```powershell
+$env:PYTHONIOENCODING = "utf-8"
+
+python project/src/run_cold_start.py `
+    --data-dir "$env:ML100K_DIR" `
+    --output-dir project/results/reproduced `
+    > project/results/reproduced/run_cold_start.log 2>&1
+```
+
+The cold-start CSV is written to the specified output directory.
+
+### 6. Official benchmark results
+
+The official results are maintained in `project/results/official/` and include:
+
+| File | Description |
+|---|---|
+| `baseline_per_fold.csv` | Seven models evaluated across five folds |
+| `baseline_summary.csv` | Mean and standard deviation across five folds |
+| `cold_start_results.csv` | Cold-start results for four models across five folds |
+| `RUN_INFO.md` | Commit, commands, environment, execution details, and checksums |
+| `pip_freeze.txt` | Exact package versions used for the official run |
+
+The official benchmark was executed on commit `75aa583` using Python 3.11.9 and the shared configuration `project/configs/default.yaml`.
+
+For exact reproduction, consult `RUN_INFO.md` and `pip_freeze.txt`.
+
+Locally reproduced results must use a separate output directory. Do not overwrite or modify official benchmark files.
+
+Execution time depends on hardware and the individual run. Timing results should primarily be used to compare the approximate performance scale of models rather than small differences between separate runs.
+
+## Streamlit demo
+
+The repository contains two Streamlit implementations. The recommended application is `project/app/streamlit_app.py`.
+
+### Primary demo
+
+**Primary application:** `project/app/streamlit_app.py`
+
+The primary demo is the shared implementation merged into the main branch in commit 04708a3. It has been tested and selected as the recommended application for the project.
+
+It provides:
+
+- Model, fold, and user selection.
+- Highly rated movies from the selected user's training data.
+- Top-10 movie recommendations.
+- Similar-movie recommendations for models that support the `similar_items` method.
+
+Run from the repository root after completing the environment and dataset setup:
+
+```powershell
+streamlit run project/app/streamlit_app.py
+```
+
+### Alternative demo
+
+`project/app/app.py` is retained as an alternative implementation.
+
+It is not the primary application recommended by the project documentation.
+
+To launch the alternative:
+
+```powershell
+streamlit run project/app/app.py
+```
+
+The primary entry point remains `project/app/streamlit_app.py`.
+
+### Demo limitations
+
+The Streamlit application is an illustrative interface and does not replace the official evaluation runner.
+
+Recommendation scores from different models may use different scales, such as predicted ratings, popularity counts, or cosine similarities. These scores should not be directly compared across models.
+
+Quantitative model comparisons should use the official evaluation results rather than individual demo recommendations.
+
+## Result visualizations
+
+The following figures were generated from the official benchmark CSV files using `report/generate_official_charts.py`.
+
+### Rating prediction error
+
+![RMSE and MAE comparison](report/figures/model_error_comparison.png)
+
+### Ranking quality
+
+![Precision at 10 comparison](report/figures/precision_comparison.png)
+
+### Runtime performance
+
+![Model fitting time and recommendation latency](report/figures/runtime_comparison.png)
+
+### Cold-start performance
+
+![Cold-start Precision at 10 across five folds](report/figures/cold_start_comparison.png)
+
+All plotted values are derived from the official benchmark results. See `project/results/official/RUN_INFO.md` for the run environment and reproducibility information.
+
+## Documentation and project workflow
+
+- [`project/README.md`](./project/README.md): detailed model implementation, evaluation protocol, and demo instructions.
+- [`docs/EXTERNAL_RESOURCES.md`](./docs/EXTERNAL_RESOURCES.md): dataset source and usage notes.
+- [`docs/CONTRIBUTIONS.md`](./docs/CONTRIBUTIONS.md): individual contributions and source acknowledgements.
+- [`docs/AI_USAGE.md`](./docs/AI_USAGE.md): AI tool usage and verification records.
+
+All new project changes should be submitted through individual Git branches and pull requests. Changes should not be committed directly to the `main` branch.

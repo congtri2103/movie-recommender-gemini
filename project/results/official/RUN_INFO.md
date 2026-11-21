@@ -1,5 +1,10 @@
 # Official run information
 
+## Provenance
+
+- Initial Streamlit demo implementation: commit `2c5ab45d2dec5ba8940b003504489dcadc1869fb` (`Add minimal Streamlit demo`, branch `codex/demo-streamlit`, Refs #6).
+- Official experiment execution: commit `75aa5831af2748321d9200e0051cbc4f9bb7774c` (`75aa583`, main, merge of PR #17).
+
 ## Run
 
 - Commit: `75aa5831af2748321d9200e0051cbc4f9bb7774c` (`75aa583`, main, merge of PR #17), clean working tree (only untracked `project/results/`)
