@@ -39,11 +39,11 @@ Giải thích phù hợp nhất với các quan sát hiện có---nhưng chưa �
 \begin{quote}\raggedright\small
 \texttt{python project/src/check\_knn\_list\_composition.py --data-dir <thư\_mục\_ml-100k>}
 \end{quote}
-Kết quả quan sát trên $500$ vị trí gợi ý ($50$ người dùng $\times$ $10$ phim) cho thấy sự chênh lệch rất rõ về độ phổ biến huấn luyện của các phim được chọn:
+Kết quả quan sát trên $500$ vị trí gợi ý ($50$ người dùng $\times$ $10$ phim) cho thấy sự khác biệt rất rõ về độ phổ biến huấn luyện của các phim được chọn:
 \begin{itemize}
     \item Trung vị số lượt đánh giá trong tập huấn luyện của các phim nằm trong Top-10 chỉ là \textbf{1.0} đối với User-KNN và \textbf{2.0} đối với Item-KNN, so với trung vị \textbf{22.0} của toàn bộ $1\,650$ phim có đánh giá trong fold 1; ở cùng kiểm tra này, trung vị của SVD là \textbf{154.0} và của Popularity là \textbf{368.0}.
-    \item Tỷ lệ lượt gợi ý rơi vào nhóm phim có tối đa $5$ lượt đánh giá trong tập huấn luyện lên tới \textbf{88.0\%} ở User-KNN và \textbf{85.8\%} ở Item-KNN, trong khi nhóm phim này chỉ chiếm \textbf{25.0\%} số phim có đánh giá của fold 1.
-    \item Toàn bộ $500$ vị trí gợi ý của User-KNN và Item-KNN chỉ tập trung vào lần lượt \textbf{29} và \textbf{37} bộ phim riêng biệt, đồng thời có \textbf{30.0\%} lượt gợi ý của User-KNN và \textbf{45.0\%} của Item-KNN mang điểm ước lượng thô vượt mức trần $5.0$.
+    \item Tỷ lệ lượt gợi ý rơi vào nhóm phim có tối đa $5$ lượt đánh giá trong tập huấn luyện lên tới \textbf{88.0\%} ở User-KNN và \textbf{85.8\%} ở Item-KNN, trong khi nhóm phim này chiếm \textbf{25.0\%} số phim có đánh giá của fold 1 và nhận \textbf{0.0\%} lượt gợi ý ở cả SVD lẫn Popularity.
+    \item Toàn bộ $500$ vị trí gợi ý của User-KNN và Item-KNN chỉ tập trung vào lần lượt \textbf{29} và \textbf{37} bộ phim riêng biệt (so với \textbf{93} phim ở SVD và \textbf{42} phim ở Popularity). Đồng thời, dù cùng xếp hạng theo điểm ước lượng thô chưa cắt, tỷ lệ vị trí có điểm thô vượt mức trần $5.0$ đạt \textbf{30.0\%} ở User-KNN và \textbf{45.0\%} ở Item-KNN, so với chỉ \textbf{5.0\%} ở SVD.
 \end{itemize}
 Các số liệu trên cung cấp tương quan trực tiếp trên tập huấn luyện phù hợp với cơ chế giả thuyết vừa nêu, nhưng chưa phải là thí nghiệm đối chứng thay đổi $k_{\min}$. Thống nhất với Mục~\ref{sec:gioi-han}, vì nhóm chưa chạy thí nghiệm đối chứng với các giá trị $k_{\min}$ khác, báo cáo chỉ ghi nhận đây là kết quả gắn với cấu hình cố định đã chốt ($k = 40$, $k_{\min} = 1$) và không kết luận rằng KNN nói chung kém ở bài toán xếp hạng.
 Thống nhất với Mục~\ref{sec:gioi-han}, vì nhóm chưa chạy thí nghiệm đối chứng với các giá trị $k_{\min}$ khác, báo cáo chỉ ghi nhận đây là kết quả gắn với cấu hình cố định đã chốt ($k = 40$, $k_{\min} = 1$) và không kết luận rằng KNN nói chung kém ở bài toán xếp hạng.
