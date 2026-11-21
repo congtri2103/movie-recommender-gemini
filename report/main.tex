@@ -6,9 +6,9 @@
 %   latexmk -xelatex -halt-on-error -jobname=report main.tex
 % Đầu ra: report.pdf. Xem report/README.md.
 \usepackage{fontspec}
-\setmainfont{Latin Modern Roman}
-\setsansfont{Latin Modern Sans}
-\setmonofont{Latin Modern Mono}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\setsansfont{lmsans10-regular.otf}[BoldFont=lmsans10-bold.otf,ItalicFont=lmsans10-oblique.otf,BoldItalicFont=lmsans10-boldoblique.otf]
+\setmonofont{lmmono10-regular.otf}
 \usepackage{microtype}
 \usepackage[a4paper,margin=2.5cm]{geometry}
 \usepackage{graphicx}
@@ -42,7 +42,7 @@
 \newcommand{\GroupName}{Movie Recommender System}
 \newcommand{\CourseCode}{MAT1206E}
 \newcommand{\SubmissionDate}{22/11/2026}
-\newcommand{\RepositoryURL}{[Điền liên kết repository riêng tư]}
+\newcommand{\RepositoryURL}{\href{https://github.com/VNU-HUS/vnu-hus-mat1206e-winter-2026-final-project-nguyenthetai0012}{Repository nh\'om tr\^en GitHub}}
 
 % Placeholder để đánh dấu nội dung cần nhóm bổ sung.
 \newcommand{\placeholder}[1]{%
@@ -72,7 +72,7 @@
     Năm học & Học kỳ 1, 2026--2027 \\
     Nhóm & \GroupName \\
     Ngày nộp & \SubmissionDate \\
-    Repository & \texttt{\RepositoryURL} \\
+    Repository & \RepositoryURL \\
   \end{tabular}
   \vfill
 \end{titlepage}
@@ -89,10 +89,10 @@
 \textbf{Mã sinh viên} & \textbf{Đóng góp chính} \\
 \midrule
 \endhead
-\texttt{nguyenthetai0012} & Nguyễn Thế Tài & 23001926 & [Điền đóng góp] \\
-\texttt{transuong630-web} & Trần Thị Minh Sương & 23001924 & [Điền đóng góp] \\
-\texttt{NguyenThaiAn2810} & Nguyễn Thái An & 23001820 & [Điền đóng góp] \\
-\texttt{ngochongnguyen} & Nguyễn Thị Hồng Ngọc & 23001910 & [Điền đóng góp] \\
+\texttt{nguyenthetai0012} & Nguyễn Thế Tài & 23001926 & API chung, CB, SVD, tích hợp \\
+\texttt{transuong630-web} & Trần Thị Minh Sương & 23001924 & Dữ liệu, baseline, đánh giá \\
+\texttt{NguyenThaiAn2810} & Nguyễn Thái An & 23001820 & KNN, cold-start \\
+\texttt{ngochongnguyen} & Nguyễn Thị Hồng Ngọc & 23001910 & Demo, biểu đồ, tài liệu \\
 \bottomrule
 \end{longtable}
 

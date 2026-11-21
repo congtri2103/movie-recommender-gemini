@@ -5,6 +5,12 @@ documentation, and presentation. Update this file as work is completed.
 
 |Member|Contributions|Evidence or links|
 |-|-|-|
+|Nguyen The Tai|Shared API and configuration, Content-Based and SVD, official run, primary demo and report integration.|PR #10, #11, #15, #18, #23.|
+|Tran Thi Minh Suong|Data loading and validation, baselines and evaluation runner, review and report sections.|PR #2, #3, #12; commit 1d566d7.|
+|Nguyen Thai An|User-KNN, Item-KNN, cold-start experiment and report sections.|PR #16, #22, #25.|
+
 |Nguyen Thi Hong Ngoc|Updated the alternative Streamlit application; optimized KNN neighbor scoring, including the fast ranking path; compared benchmark results; generated visualizations from official benchmark CSV files; and worked on reproducibility documentation and metric checks.|Branch `feature/demo` (commits `42c987b`, `630f3da`, and merge commit `b07c971`); commit `f19282d`; `project/app/app.py`; `project/src/knn.py`; `report/generate_official_charts.py`; `report/figures/`; README updates.|
 
 Demo source attribution: The primary Streamlit demo implementation was contributed by Nguyen The Tai and merged into the main branch in commit `04708a3`. Its original implementation is not claimed as Nguyen Thi Hong Ngoc's original authorship.
+
+The descriptions above are based on repository history and require confirmation by each member before final submission.

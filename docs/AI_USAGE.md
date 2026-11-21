@@ -12,3 +12,6 @@ This file documents the AI tools used during the project, their purposes, the ou
 | ChatGPT (OpenAI) | Assisted with updates to the Streamlit application and optimization of KNN neighbor scoring, including the `_estimate_inner_fast()` and `_score()` methods | `project/app/app.py`, `project/src/knn.py` | The changes were reviewed against the Git diffs. The KNN test suite passed with 11 tests (`python -m pytest -q project/tests/test_knn.py`); the dedicated fast-ranking test file, `project/tests/test_knn_fast_ranking.py`, passed all 64 test cases. The full project test suite passed with 123 tests (`python -m pytest -q project/tests`). |
 
 AI-generated suggestions and code were reviewed and tested by project members. All final project decisions, validation activities, and submitted changes remain the responsibility of the team.
+## Additional project assistance
+
+OpenAI Codex/ChatGPT assisted Sương with data loading, validation, baseline integration, reviews, explanation and drafting report sections. Codex also assisted with integrating the final draft. Code and numerical outputs were checked against the repository, official CSVs and automated tests; the team remains responsible for reviewing and confirming the final content. Each member should verify and add any omitted AI usage.

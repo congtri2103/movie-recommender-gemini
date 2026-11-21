@@ -9,6 +9,14 @@ MAT1206E mini-project implementing and evaluating recommendation models on the M
 
 See [`team.json`](./team.json) for the group roster.
 
+| Member | Student ID | GitHub |
+| --- | --- | --- |
+| Nguyễn Thế Tài | 23001926 | `nguyenthetai0012` |
+| Trần Thị Minh Sương | 23001924 | `transuong630-web` |
+| Nguyễn Thái An | 23001820 | `NguyenThaiAn2810` |
+| Nguyễn Thị Hồng Ngọc | 23001910 | `ngochongnguyen` |
+
+
 ## Project overview
 
 The project implements seven recommendation models:

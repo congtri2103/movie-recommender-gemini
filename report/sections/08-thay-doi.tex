@@ -1,19 +1,8 @@
-% Mục 8. Thay đổi so với đề xuất đã nộp
-% Phụ trách: Tài
-% Nguồn đối chiếu: proposal/proposal.md; project/results/official/RUN_INFO.md; project/configs/default.yaml.
-% TODO(Tài): chạy `git log --oneline -- proposal/proposal.md` để xác nhận file đề xuất không bị sửa sau khi nộp; nếu có commit sửa, ghi vào đây.
-% TODO(Tài): đề xuất có nêu "PDF slides"; xác nhận khóa học có yêu cầu slide không, rồi thêm một câu vào phần "Sản phẩm" bên dưới.
 \section{Thay đổi so với đề xuất đã nộp}
-Báo cáo này đối chiếu kết quả thực tế với đề xuất trong \texttt{proposal/proposal.md}. Hướng nghiên cứu, bộ dữ liệu, năm phương pháp, các thước đo và nguyên tắc không tinh chỉnh tham số trên kết quả test được giữ nguyên. Các điểm khác biệt đáng kể như sau.
+Bản đối chiếu là \texttt{proposal/proposal.md} tại commit \href{https://github.com/VNU-HUS/vnu-hus-mat1206e-winter-2026-final-project-nguyenthetai0012/commit/50305e64d35da9648ff73f2d558d27dd9e882dd6}{\texttt{50305e6}}, được ghi trong \texttt{topic-issue.md}. Tệp proposal trên nhánh chính đã được cập nhật tại commit \texttt{040e28a}; nhóm cần đối chiếu lại commit với issue đăng ký chính thức. Dự án vẫn sử dụng MovieLens 100K để so sánh Content-Based và Collaborative Filtering với KNN, SVD, đánh giá năm fold và demo Streamlit.
 
-\textbf{Phạm vi mô hình.} Ngoài Popularity, nhóm giữ hai baseline điểm trung bình (Global mean, User mean) như đề xuất nêu, và dùng chúng chủ yếu để so RMSE/MAE. Thí nghiệm cold-start chỉ chạy bốn mô hình (Popularity, Content-Based, User-KNN, Item-KNN); SVD không được đưa vào, điều mà đề xuất không nêu rõ. Chỉ số đa dạng (diversity), vốn được đề xuất là tùy chọn, không được thực hiện.
+\textbf{Đặc trưng và mô hình.} Đề xuất ban đầu nêu thể loại và từ khóa cho Content-Based. MovieLens 100K không có trường từ khóa riêng; cấu hình chính thức chỉ dùng 19 cờ thể loại. Danh sách đề xuất được xếp theo cosine giữa hồ sơ người dùng và phim. Nhóm bổ sung Popularity và hai baseline trung bình làm mốc so sánh.
 
-\textbf{Đặc trưng Content-Based.} Đề xuất cho phép thêm từ trong tiêu đề phim như phần mở rộng. Mã nguồn có hỗ trợ tùy chọn này, nhưng toàn bộ kết quả chính thức chỉ dùng 19 cờ thể loại.
+\textbf{Đánh giá.} Nhóm dùng năm cặp train/test có sẵn của MovieLens thay vì tự tạo cách chia; xác định cụ thể Precision@10 với ngưỡng liên quan là 4 và đo riêng thời gian huấn luyện, độ trễ gợi ý. Thí nghiệm cold-start giữ năm đánh giá train cho 50 người dùng được chọn, so sánh Popularity, Content-Based và hai KNN. Độ đa dạng được nêu trong bài toán gốc nhưng chưa được đo trong kết quả chính thức.
 
-\textbf{Thư viện.} Đề xuất ưu tiên scikit-surprise nếu cài được trong môi trường sạch. Nhóm dùng scikit-surprise 1.1.5 cho User-KNN, Item-KNN và SVD, Content-Based được cài đặt riêng bằng scikit-learn và SciPy. Đề xuất nêu Python 3.10 trở lên; nhóm chốt dùng Python 3.11.9 cho lần chạy chính thức.
-
-\textbf{Quy tắc cài đặt bổ sung.} Trong quá trình thực hiện, nhóm đưa ra các quy tắc mà đề xuất chưa mô tả: cơ chế dự phòng chung (trung bình của người dùng, rồi trung bình toàn cục, cắt về $[1,5]$ và đếm số lần dùng), xếp hạng theo điểm dự đoán thô chưa cắt, và xử lý đồng hạng theo mã phim tăng dần. Với KNN, nhóm thêm một đường tính điểm xếp hạng bằng NumPy; đường này chỉ dùng khi xếp hạng và được kiểm thử trên 64 ca tham số để bảo đảm trùng với phép ước lượng của thư viện trong sai số $10^{-9}$.
-
-\textbf{Demo.} Ứng dụng Streamlit hiển thị Top-10 và phim tương tự theo từng người dùng như đề xuất, nhưng chức năng phim tương tự chỉ có cho Content-Based, SVD và Item-KNN; Popularity và User-KNN không có.
-
-\textbf{Tiến độ.} Đề xuất dự kiến khóa tham số vào 16/11 và có kết quả cuối vào 17/11. Kết quả chính thức thực tế được chạy vào 19/11, chậm khoảng hai ngày. Lần chạy chính thức thứ hai (commit \texttt{75aa583}) được thực hiện sau khi tối ưu đường tính điểm KNN; chất lượng của hai lần chạy giống hệt nhau, chỉ khác thời gian.
+\textbf{Sản phẩm và phạm vi.} Thay vì notebook Jupyter/Colab như dự kiến ban đầu, nhóm dùng script Python, kiểm thử, cấu hình và CSV để tái tạo; demo là ứng dụng Streamlit chạy cục bộ với gợi ý theo người dùng và phim tương tự khi mô hình hỗ trợ. Báo cáo và slide được chuẩn bị dưới dạng PDF theo yêu cầu nộp bài.

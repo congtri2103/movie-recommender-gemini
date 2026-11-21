@@ -1,0 +1,111 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{fontspec}
+\usepackage{graphicx}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\setsansfont{lmsans10-regular.otf}[BoldFont=lmsans10-bold.otf,ItalicFont=lmsans10-oblique.otf,BoldItalicFont=lmsans10-boldoblique.otf]
+\usetheme{Madrid}
+\definecolor{myblue}{RGB}{27,55,90}
+\definecolor{myteal}{RGB}{0,115,120}
+\setbeamercolor{structure}{fg=myblue}
+\setbeamercolor{frametitle}{fg=white,bg=myblue}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\title{Hệ thống gợi ý phim}
+\subtitle{So sánh các phương pháp trên MovieLens 100K}
+\author{Nguyễn Thế Tài \quad Trần Thị Minh Sương\\ Nguyễn Thái An \quad Nguyễn Thị Hồng Ngọc}
+\institute{MAT1206E -- Nhập môn Trí tuệ Nhân tạo}
+\date{2026}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\begin{frame}{Bài toán và câu hỏi}
+\begin{itemize}\setlength\itemsep{1em}
+\item Gợi ý phim phù hợp cho người dùng dựa trên lịch sử đánh giá hoặc đặc trưng phim.
+\item So sánh chất lượng dự đoán điểm, chất lượng top-10 và chi phí tính toán.
+\item Khảo sát người dùng có ít đánh giá qua thí nghiệm cold-start.
+\end{itemize}
+\end{frame}
+\begin{frame}{Dữ liệu MovieLens 100K}
+\begin{columns}[T]
+\column{.53\textwidth}
+\begin{itemize}\setlength\itemsep{.8em}
+\item 100.000 đánh giá, 943 người dùng, 1.682 phim.
+\item Mỗi đánh giá gồm người dùng, phim, điểm 1--5 và thời gian.
+\item Thông tin phim gồm 19 cờ thể loại; không có trường từ khóa riêng.
+\end{itemize}
+\column{.42\textwidth}
+\begin{block}{Năm fold có sẵn}
+Mỗi fold: 80.000 đánh giá train và 20.000 đánh giá test. Chỉ dùng train để học mô hình.
+\end{block}
+\end{columns}
+\end{frame}
+\begin{frame}{Các phương pháp}
+\begin{itemize}\setlength\itemsep{.7em}
+\item \textbf{Popularity}: xếp theo số lượt đánh giá trong train.
+\item \textbf{Global Mean / User Mean}: mốc dự đoán điểm trung bình.
+\item \textbf{Content-Based}: thể loại, TF-IDF và cosine theo hồ sơ người dùng.
+\item \textbf{User-KNN / Item-KNN}: tương đồng giữa người dùng / phim.
+\item \textbf{SVD}: phân rã ma trận có độ lệch.
+\end{itemize}
+\end{frame}
+\begin{frame}{Thiết kế đánh giá}
+\begin{enumerate}\setlength\itemsep{.8em}
+\item Huấn luyện trên \texttt{u\{n\}.base}; đánh giá trên \texttt{u\{n\}.test}, với $n=1,\ldots,5$.
+\item Loại phim đã chấm trong train khỏi tập ứng viên; phá hòa theo mã phim.
+\item Điểm test $\geq 4$ là liên quan; Precision@10 trên người dùng đủ điều kiện.
+\item RMSE/MAE cho dự đoán điểm; đo riêng thời gian huấn luyện và gợi ý.
+\end{enumerate}
+\end{frame}
+\begin{frame}{Chất lượng gợi ý Top-10}
+\centering\includegraphics[height=.68\textheight,keepaspectratio]{../report/figures/fig_precision.pdf}\\
+\scriptsize Trung bình qua 5 fold; cao hơn tốt hơn. Nguồn: CSV chính thức, commit chạy \texttt{75aa583}.
+\end{frame}
+\begin{frame}{Sai số dự đoán điểm}
+\centering\includegraphics[height=.68\textheight,keepaspectratio]{../report/figures/fig_sai_so.pdf}\\
+\scriptsize RMSE và MAE: thấp hơn tốt hơn. Popularity không dự đoán điểm.
+\end{frame}
+\begin{frame}{Kết quả chính}
+\begin{itemize}\setlength\itemsep{.9em}
+\item Popularity có Precision@10 trung bình cao nhất: \textbf{0,1568}.
+\item SVD có sai số thấp nhất: RMSE \textbf{0,9378}, MAE \textbf{0,7395}; Precision@10 là \textbf{0,0909}.
+\item Hai baseline điểm trung bình hòa điểm theo phim; thứ tự do mã phim quyết định.
+\item Kết quả áp dụng cho dữ liệu và giao thức đánh giá của nhóm.
+\end{itemize}
+\end{frame}
+\begin{frame}{Người dùng có ít đánh giá}
+\begin{columns}
+\column{.48\textwidth}
+\begin{itemize}\setlength\itemsep{.7em}
+\item Chọn 50 người dùng cố định; giữ 5 đánh giá train/người/fold.
+\item Đo Precision@10 với người dùng có phim liên quan trong test.
+\item So sánh Popularity, Content-Based và hai KNN.
+\end{itemize}
+\column{.5\textwidth}
+\includegraphics[width=\linewidth,keepaspectratio]{../report/figures/fig_cold_start.pdf}
+\end{columns}
+\end{frame}
+\begin{frame}{Demo và giới hạn}
+\begin{itemize}\setlength\itemsep{.7em}
+\item Demo Streamlit: chọn fold, mô hình, người dùng và xem phim tương tự nếu được hỗ trợ.
+\item Điểm xếp hạng giữa các mô hình có thang khác nhau; điểm thô KNN có thể trên 5.
+\item Trong đánh giá offline, phim chưa được xác nhận liên quan trong test được tính là không liên quan; người dùng vẫn có thể thích phim đó.
+\item Thời gian đo trên một máy, một lần chạy; không kết luận từ chênh lệch nhỏ.
+\end{itemize}
+\end{frame}
+\begin{frame}{Kết luận}
+\begin{itemize}\setlength\itemsep{1em}
+\item Popularity nổi bật theo Precision@10 trong thí nghiệm của nhóm.
+\item SVD dự đoán điểm tốt nhất theo RMSE và MAE; các chỉ số trả lời những câu hỏi khác nhau.
+\item Cần nghiên cứu thêm dữ liệu thưa, danh sách KNN và đánh giá với phản hồi đầy đủ hơn.
+\end{itemize}
+\end{frame}
+\begin{frame}{Tài liệu tham khảo và câu hỏi}
+\small
+\begin{itemize}\setlength\itemsep{.8em}
+\item GroupLens Research, MovieLens 100K: \url{https://grouplens.org/datasets/movielens/100k/}
+\item F. M. Harper và J. A. Konstan, \textit{The MovieLens Datasets: History and Context}, 2015.
+\item Tài liệu scikit-surprise và scikit-learn; chi tiết trong báo cáo.
+\item Kết quả: \texttt{project/results/official/}; cấu hình: \texttt{project/configs/default.yaml}.
+\end{itemize}
+\vfill\centering\Large Cảm ơn thầy và các bạn!
+\end{frame}
+\end{document}
