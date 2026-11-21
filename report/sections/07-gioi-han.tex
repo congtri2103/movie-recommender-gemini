@@ -1,9 +1,19 @@
 % Mục 7. Giới hạn
 % Phụ trách: Tài
-% Nguồn: report/main-vi.tex (transuong630-web, PR #9), dòng 131–132.
-% TODO(Tài): viết lại mục Giới hạn. Câu thứ hai của đoạn cũ ("Do chưa có kết quả chạy được lưu trong repo ...")
-% đã lỗi thời.
-% Nội dung cũ (lỗi thời, không hiển thị):
-% Protocol đánh giá offline xem các phim không xuất hiện trong tập test là không liên quan, trong khi dữ liệu không cho biết trực tiếp sở thích của người dùng đối với các phim đó. Do chưa có kết quả chạy được lưu trong repo, hiện chưa thể đánh giá định lượng hiệu quả của các phương pháp hoặc khẳng định phương pháp nào tốt hơn.
-\section{Giới hạn}
-\dangviet{Tài}
+% Số liệu: project/results/official (Run 2, commit 75aa583) và bảng trong report/tables.
+\section{Giới hạn}\label{sec:gioi-han}
+\textbf{Protocol đánh giá.} Đánh giá offline coi các phim không xuất hiện trong tập test của người dùng là không liên quan, trong khi dữ liệu không cho biết người dùng có thích các phim đó hay không. Vì vậy Precision@10 có thể đánh giá thấp chất lượng thực của mọi mô hình, và thước đo này thiên về các phim phổ biến, vốn có nhiều khả năng xuất hiện trong tập test. Điều này cần được lưu ý khi đọc kết quả của Popularity.
+
+\textbf{Một cấu hình, một seed.} Mọi siêu tham số (ví dụ \(k=40\) và \texttt{min\_k}\(=1\) cho cả hai mô hình KNN) được cố định từ trước trong \texttt{default.yaml} và không được chọn trên tập validation. Seed duy nhất là 42. Độ lệch chuẩn trong các bảng chỉ phản ánh sự khác nhau giữa năm fold, không phải sự khác nhau giữa các lần huấn luyện. Nhóm cũng chưa chạy kiểm định thống kê: chênh lệch RMSE giữa SVD (0.9378) và Item-KNN (0.9427) nhỏ hơn độ lệch chuẩn giữa các fold của từng mô hình (khoảng 0.006--0.011), nên báo cáo không khẳng định thứ bậc giữa hai mô hình này là vững.
+
+\textbf{Precision@10 của KNN.} User-KNN (0.0004) và Item-KNN (0.0019) có Precision@10 gần bằng không dù RMSE thuộc nhóm tốt. Đây là kết quả của cấu hình \(k=40\), \texttt{min\_k}\(=1\); nhóm chưa chạy thí nghiệm đối chứng với các giá trị khác, nên báo cáo không kết luận rằng KNN nói chung kém ở bài toán xếp hạng.
+
+\textbf{Content-Based chỉ dùng thể loại.} Trên fold u1, 1682 phim chỉ có 216 vector thể loại khác nhau, nên nhiều phim có điểm xếp hạng bằng nhau; với 47.6\% người dùng, cả 10 phim đầu danh sách đều đồng hạng. Precision@10 của Content-Based (0.0380) thấp hơn mức 0.0515 của baseline hằng (global mean và user mean) vốn chỉ xếp theo mã phim tăng dần. Hai hiện tượng này cùng xuất hiện, nhưng nhóm chưa chứng minh quan hệ nhân quả giữa việc đồng hạng và Precision@10 thấp.
+
+\textbf{Thí nghiệm cold-start.} Thí nghiệm dùng 50 người dùng cố định, mỗi người chỉ giữ 5 đánh giá trong train; chỉ 28--47 người dùng đủ điều kiện mỗi fold, nên độ lệch chuẩn lớn. Thí nghiệm chỉ gồm Popularity, Content-Based, User-KNN và Item-KNN; SVD không được đưa vào.
+
+\textbf{Thời gian chạy.} Thời gian huấn luyện và độ trễ chỉ đo trên một máy. Giữa hai lần chạy chính thức, thời gian của cả các mô hình không đổi mã dao động khoảng \(\pm 30\%\), nên chỉ thứ bậc độ lớn đáng tin: độ trễ gợi ý của hai mô hình KNN (khoảng 95 ms) lớn hơn khoảng hai bậc so với các mô hình còn lại (khoảng 1 ms). Báo cáo không dùng các con số này để khẳng định mô hình nào nhanh hơn trong khoảng chênh nhỏ.
+
+\textbf{Khả năng tái lập.} Hai lần chạy chính thức trên cùng môi trường (Python 3.11.9) cho chất lượng giống hệt nhau. Chạy lại toàn bộ thí nghiệm trên một môi trường khác (Python 3.12.10, numpy 2.5.4), các cột chất lượng của bảng tổng hợp khớp với kết quả chính thức trong sai số \(10^{-9}\); thí nghiệm cold-start khớp với sai lệch tối đa khoảng \(10^{-16}\). Chỉ các số đo thời gian khác nhau, như đã nêu ở trên. Phép so sánh này mới thực hiện trên bảng tổng hợp, chưa thực hiện trên kết quả từng fold, và chỉ trên hai môi trường.
+
+\textbf{Phạm vi dữ liệu.} Toàn bộ kết luận chỉ áp dụng cho MovieLens 100K và protocol u1--u5; báo cáo không dùng dấu thời gian và không khẳng định kết quả vẫn đúng với dữ liệu lớn hơn.

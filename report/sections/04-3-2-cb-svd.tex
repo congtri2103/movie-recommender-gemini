@@ -1,5 +1,27 @@
 % Mục 4.3 — phần Content-Based và SVD
 % Phụ trách: Tài
-% Nguồn: report/main-vi.tex (transuong630-web, PR #9), thay cho dòng 111.
-% TODO(Tài): mô tả Content-Based và SVD theo project/src/content_based.py, project/src/svd.py.
-\dangviet{Tài — Content-Based và SVD}
+% Nguồn mô tả: project/src/content_based.py, project/src/svd.py, project/configs/default.yaml.
+% Tham số lấy từ default.yaml; không có tham số nào được chỉnh theo kết quả test.
+\subsubsection{Content-Based Filtering}
+Mỗi phim \(i\) được biểu diễn bằng vector TF-IDF \(v_i\) trên 19 cờ thể loại của MovieLens 100K (cấu hình chính thức \texttt{features: genres}; tùy chọn thêm từ trong tiêu đề có trong mã nhưng không được dùng trong các kết quả báo cáo). Trọng số IDF được tính trên toàn danh mục phim, chỉ dùng thông tin phim và không dùng điểm đánh giá; sau đó mỗi vector được chuẩn hóa L2. MovieLens 100K không có trường từ khóa, nên thể loại và tiêu đề không được coi là từ khóa.
+
+Xếp hạng và dự đoán điểm là hai đường tính toán độc lập. Với xếp hạng, hồ sơ người dùng \(u\) chỉ được xây từ dữ liệu train của fold:
+\[
+p_u=\mathrm{norm}_{L2}\Big(\sum_{j}(r_{uj}-3)\,v_j\Big),
+\]
+trong đó \(j\) chạy qua các phim \(u\) đã đánh giá trong train. Điểm xếp hạng của phim \(i\) là \(\cos(p_u,v_i)\). Nếu tổng có trọng số bằng vector không (ví dụ mọi điểm đều là 3), hồ sơ được thay bằng tổng không trọng số \(\sum_j v_j\). Người dùng không có đánh giá trong train có điểm bằng 0 cho mọi phim, nên thứ tự được quyết định bởi quy tắc đồng hạng chung (mã phim tăng dần).
+
+Với dự đoán điểm, mô hình dùng lân cận nội dung của chính người dùng:
+\[
+\hat r_{ui}=\bar r_u+\frac{\sum_{j\in N_k(u,i)}\mathrm{sim}(i,j)\,(r_{uj}-\bar r_u)}{\sum_{j\in N_k(u,i)}\mathrm{sim}(i,j)},
+\]
+với \(N_k(u,i)\) là \(k=40\) phim người dùng đã đánh giá có độ tương đồng nội dung với \(i\) cao nhất (chỉ lấy \(\mathrm{sim}>0\); đồng hạng chọn mã phim nhỏ hơn). Nếu không phim nào đã đánh giá có chung đặc trưng với \(i\), mô hình dùng quy tắc dự phòng chung (trung bình của người dùng, rồi trung bình toàn cục) và số lần dự phòng được đếm.
+
+\subsubsection{SVD}
+SVD là phân rã ma trận có hệ số chệch, huấn luyện bằng SGD, dùng cài đặt \texttt{SVD} của scikit-surprise:
+\[
+\hat r_{ui}=\mu+b_u+b_i+q_i^{\top}p_u .
+\]
+Siêu tham số cố định theo cấu hình: \(100\) nhân tố, \(20\) epoch, tốc độ học \(0.005\), hệ số điều chuẩn \(0.02\) và seed \(42\) (các giá trị này trùng với mặc định của scikit-surprise; nhóm không tinh chỉnh chúng). Dự đoán điểm chỉ dựa trên mô hình khi cả người dùng lẫn phim xuất hiện trong train của fold; trường hợp còn lại dùng quy tắc dự phòng chung, để phim chưa từng thấy không nhận ước lượng chỉ có độ chệch mà các phương pháp khác không có.
+
+Điểm xếp hạng được tính từ các nhân tố đã học và không bị cắt về khoảng \([1,5]\), để các ước lượng vượt quá 5 vẫn giữ nguyên thứ tự; việc cắt chỉ áp dụng cho dự đoán điểm. Người dùng không có trong train, và phim chưa xuất hiện trong train, nhận điểm bằng điểm dự phòng của người dùng.

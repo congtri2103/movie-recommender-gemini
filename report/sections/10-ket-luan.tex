@@ -1,6 +1,9 @@
 % Mục 10. Kết luận
 % Phụ trách: Tài
-% Nguồn: report/main-vi.tex (transuong630-web, PR #9), dòng 140–141.
-% TODO(Tài)
+% Số liệu: project/results/official (Run 2); đồng bộ với report/tables.
 \section{Kết luận}
-\placeholder{(Phụ trách: Tài) Tóm tắt điều nhóm đã hoàn thành, trả lời câu hỏi nghiên cứu bằng kết quả thực tế và nêu hướng phát triển phù hợp.}
+Nhóm đã cài đặt và so sánh trên MovieLens 100K (năm fold u1--u5, một seed, siêu tham số cố định) năm phương pháp cùng hai baseline điểm trung bình theo cùng một protocol. Kết quả cho thấy không có mô hình nào tốt nhất theo mọi tiêu chí.
+
+Về dự đoán điểm, SVD đạt sai số thấp nhất (RMSE 0.9378; MAE 0.7395), sát theo là Item-KNN (0.9427; 0.7408) và User-KNN (0.9561; 0.7552); cả ba đều tốt hơn rõ rệt baseline User mean (1.0437; 0.8362). Content-Based chỉ dựa trên thể loại (1.0335; 0.8230) cải thiện ít so với User mean. Về chất lượng danh sách Top-10, Popularity cao nhất (Precision@10 = 0.1568), SVD đứng thứ hai (0.0909), Content-Based đạt 0.0380, còn hai mô hình KNN gần bằng không (0.0019 và 0.0004). Như vậy mô hình dự đoán điểm tốt không đồng nghĩa với danh sách gợi ý tốt theo thước đo này, một phần có thể do protocol offline thiên về phim phổ biến. Trong thí nghiệm cold-start, Popularity cũng cao nhất (0.0816), trước Content-Based (0.0246). Về chi phí, hai mô hình KNN có độ trễ gợi ý cỡ 95 ms, lớn hơn khoảng hai bậc so với các mô hình khác (cỡ 1 ms); thời gian huấn luyện nhỏ hơn hai giây ở mọi mô hình, nhưng chỉ nên đọc theo thứ bậc độ lớn vì số đo dao động khoảng \(\pm 30\%\) giữa các lần chạy.
+
+Các kết luận trên bị giới hạn bởi các điểm nêu ở Mục~\ref{sec:gioi-han}: một cấu hình và một seed, chưa kiểm định thống kê, KNN chưa được điều chỉnh \(k\) và \texttt{min\_k}, và Content-Based nhiều phim đồng hạng. Những hướng tiếp theo hợp lý, chưa được thực hiện trong dự án, là chọn siêu tham số bằng tập validation riêng, thử nhiều seed và kiểm định cặp theo fold, bổ sung quy tắc phá đồng hạng cho Content-Based, kiểm tra ảnh hưởng của \texttt{min\_k} lên Precision@10 của KNN, và kết hợp tín hiệu nội dung với tín hiệu cộng tác.

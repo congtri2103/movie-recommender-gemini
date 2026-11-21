@@ -1,5 +1,53 @@
 % Mục 6 — phần cold-start và Precision@10 thấp của KNN
 % Phụ trách: An
 % Nguồn: report/main-vi.tex (transuong630-web, PR #9), thay cho dòng 129.
-% TODO(An): kết quả cold-start (\input{tables/cold_start}) và giải thích Precision@10 thấp của User-KNN, Item-KNN.
-\dangviet{An — cold-start và giải thích Precision@10 thấp của KNN}
+
+\subsection{Thí nghiệm cold-start và phân tích Precision@10 thấp của KNN}
+
+\subsubsection{Thiết lập và kết quả thí nghiệm cold-start}
+
+Nhằm khảo sát mức độ ổn định của các phương pháp khi người dùng chỉ có rất ít tương tác, nhóm thực hiện một thí nghiệm cold-start có kiểm soát dựa trên cùng cấu hình chung của dự án (hạt giống ngẫu nhiên bằng $42$). Từ tập những người dùng xuất hiện trong tập huấn luyện của cả 5 fold, hệ thống chọn ngẫu nhiên cố định $50$ người dùng. Tại mỗi fold, lịch sử huấn luyện của $50$ người dùng này được rút gọn ngẫu nhiên theo cùng hạt giống xuống còn đúng $5$ đánh giá mỗi người---nhằm tránh thiên lệch theo thứ tự tệp---trong khi toàn bộ dữ liệu của các người dùng còn lại được giữ nguyên. Bốn phương pháp gồm Popularity, Content-Based, User-KNN và Item-KNN được huấn luyện độc lập trên tập dữ liệu đã rút gọn (SVD không nằm trong phạm vi thí nghiệm này), sau đó đánh giá bằng Precision@10 trên những người dùng cold-start có ít nhất một phim liên quan (điểm kiểm tra $\ge 4$) trong tập kiểm tra tương ứng. Số người dùng đủ điều kiện dao động từ $28$ đến $47$ tùy fold (trung bình $40.6$ người dùng mỗi fold; tổng cộng $203$ lượt đánh giá người dùng, tương ứng $2\,030$ vị trí gợi ý trên cả 5 fold).
+
+\input{tables/cold_start}
+
+Lưu ý rằng Precision@10 trong Bảng~\ref{tab:cold-start} là trung bình theo người dùng đủ điều kiện trong từng fold rồi lấy trung bình qua 5 fold (nên khác với tỷ lệ gộp trên tổng số $2\,030$ vị trí gợi ý do số người dùng đủ điều kiện khác nhau ở từng fold). Kết quả cho thấy sự phân hóa rõ rệt giữa bốn mô hình khi lịch sử người dùng bị thu hẹp còn $5$ đánh giá:
+\begin{itemize}
+    \item \textbf{Popularity} dẫn đầu với Precision@10 đạt $0.0816 \pm 0.0399$ (tổng số lượt trúng qua 5 fold là $153$ trên $2\,030$ vị trí, tương ứng tỷ lệ gộp $0.0754$). Do xếp hạng hoàn toàn theo số lượt đánh giá từ cộng đồng, mô hình không phụ thuộc vào lịch sử cá nhân của người dùng cold-start; mức thấp hơn so với kết quả 5 fold đầy đủ ở Bảng~\ref{tab:quality} ($0.1568 \pm 0.0372$) có thể liên quan đến đặc điểm của tập con $50$ người dùng được chọn, dù giả thuyết này chưa được kiểm chứng riêng.
+    \item \textbf{Content-Based} đứng thứ hai với Precision@10 đạt $0.0246 \pm 0.0094$ (tổng số lượt trúng là $47$ trên $2\,030$ vị trí, tỷ lệ gộp $0.0232$). Trong bối cảnh chỉ còn $5$ đánh giá huấn luyện, mô hình vẫn cao hơn hai phương pháp KNN nhưng vẫn thấp hơn đáng kể so với Popularity (khoảng $30\%$ mức của Popularity). Báo cáo không so sánh tỷ lệ phần trăm giữa $0.0246$ và $0.0380$ ở Bảng~\ref{tab:quality} vì hai con số được đo trên hai tập người dùng khác nhau.
+    \item \textbf{User-KNN} ($0.0004 \pm 0.0010$) và \textbf{Item-KNN} ($0.0009 \pm 0.0019$) đạt Precision@10 gần bằng $0$: trong toàn bộ $2\,030$ vị trí gợi ý trên 5 fold, User-KNN có tổng cộng $1$ lượt trúng (ở fold 5) và Item-KNN có $2$ lượt trúng (ở fold 3).
+\end{itemize}
+
+\subsubsection{Phân tích Precision@10 rất thấp của User-KNN và Item-KNN}
+
+\paragraph{Mức độ thấp của Precision@10 so với RMSE/MAE.}
+Theo định nghĩa ở Mục 4.4, Precision@10 báo cáo trong Bảng~\ref{tab:quality} là trung bình theo người dùng đủ điều kiện rồi lấy trung bình qua 5 fold. Trên thí nghiệm 5 fold đầy đủ, User-KNN chỉ đạt $0.0004 \pm 0.0001$ và Item-KNN đạt $0.0019 \pm 0.0020$. Xét theo tổng số lượt trúng gộp trên cả 5 fold ($3\,717$ lượt đánh giá người dùng, tương ứng $37\,170$ vị trí gợi ý), User-KNN chỉ trúng $15$ phim (tỷ lệ gộp khoảng $0.4$ phim trên mỗi $1\,000$ gợi ý) và Item-KNN trúng $56$ phim (tỷ lệ gộp khoảng $1.5$ phim trên mỗi $1\,000$ gợi ý; thấp hơn con số trung bình qua fold $0.0019$ do fold 1 có ít người dùng đủ điều kiện hơn nhưng Precision@10 cao hơn các fold còn lại). Kết quả xếp hạng này thấp hơn rất nhiều so với Popularity ($0.1568$), SVD ($0.0909$), Content-Based ($0.0380$), và cả mức $0.0515$ của hai baseline hằng Global mean và User mean (vốn hòa điểm toàn danh mục và phá hòa theo mã phim tăng dần---có thể các phim mang mã nhỏ hơn trong MovieLens 100K phổ biến hơn, song đây chỉ là giả thuyết chưa được kiểm chứng định lượng trong báo cáo này).
+
+Trái ngược với kết quả xếp hạng, cả hai mô hình KNN đều cho sai số dự đoán điểm thuộc nhóm tốt trong Bảng~\ref{tab:quality}. Item-KNN đạt RMSE $0.9427 \pm 0.0062$ và MAE $0.7408 \pm 0.0041$, rất gần với SVD ($0.9378 \pm 0.0106$ và $0.7395 \pm 0.0077$; như đã lưu ý ở Mục~\ref{sec:gioi-han}, chênh lệch RMSE nhỏ hơn độ lệch chuẩn giữa các fold nên không khẳng định thứ bậc vững giữa hai mô hình này). User-KNN đạt RMSE $0.9561 \pm 0.0079$ và MAE $0.7552 \pm 0.0057$, thấp hơn rõ rệt so với Content-Based ($1.0335$ / $0.8230$) và User mean ($1.0437$ / $0.8362$). Tỷ lệ dùng dự phòng trên tập kiểm tra của cả hai mô hình KNN cũng rất nhỏ, trung bình $33.4$ trên $20\,000$ cặp kiểm tra mỗi fold ($0.167\%$, độ phủ $99.833\%$, bằng SVD vì chỉ phát sinh ở các phim chưa xuất hiện trong tập huấn luyện).
+
+\paragraph{Kiểm chứng cài đặt và giải thích phù hợp nhất cho quan sát.}
+Các ca kiểm thử tự động trong dự án xác nhận rằng đường tính điểm xếp hạng nhanh của User-KNN và Item-KNN khớp với hàm ước lượng \texttt{KNNWithMeans.estimate()} của thư viện Surprise trong sai số $\le 10^{-9}$, xử lý đúng ngưỡng $k_{\min}$ và cơ chế dự phòng cho người dùng lạ ($64$ ca kiểm thử riêng cho đường xếp hạng nhanh), trong khi việc loại bỏ phim đã đánh giá trong tập huấn luyện khỏi tập ứng viên được kiểm tra ở bộ kiểm thử của lớp cơ sở \texttt{Recommender} và bộ kiểm thử KNN. Các phép kiểm thử này cho thấy kết quả thấp không bắt nguồn từ lỗi sai lệch trong phép tính điểm hay lọc ứng viên.
+
+Giải thích phù hợp nhất với các quan sát hiện có---nhưng chưa được kiểm chứng bằng thí nghiệm đối chứng thay đổi $k_{\min}$---nằm ở sự tương tác giữa cấu hình cố định ($k = 40$, $k_{\min} = 1$, không có hệ số co độ tương đồng) với việc xếp hạng toàn danh mục theo điểm dự đoán thô:
+\begin{enumerate}
+    \item Với $k_{\min} = 1$, công thức KNNWithMeans vẫn tạo ra ước lượng cho một bộ phim rất ít lượt đánh giá trong tập huấn luyện ngay khi chỉ có một láng giềng mang độ tương đồng cosine dương.
+    \item Khi láng giềng đơn lẻ hoặc nhóm rất ít láng giềng đó chấm điểm cao hơn nhiều so với giá trị trung bình của họ ($r_{vi} - \bar{r}_v > 0$ hoặc $r_{uj} - \bar{r}_j > 0$), phép cộng độ lệch không có điều chuẩn có thể đẩy ước lượng thô lên mức rất cao do phương sai lớn của cỡ mẫu nhỏ.
+    \item Khi sắp xếp toàn bộ danh mục ứng viên theo điểm ước lượng thô giảm dần, các phim cực hiếm có ước lượng cao bất thường có xu hướng dồn lên đầu danh sách Top-10. Vì giao thức đánh giá ngoại tuyến coi các phim không có mặt trong tập kiểm tra là không liên quan, xác suất một phim ít người xem xuất hiện trong tập kiểm tra của người dùng mục tiêu rất nhỏ, dễ kéo Precision@10 xuống sát $0$. Ngược lại, RMSE và MAE chỉ tính trên các cặp (người dùng, phim) đã thực sự được đánh giá trong tập kiểm tra nên ít chịu ảnh hưởng từ hiện tượng này.
+\end{enumerate}
+
+\paragraph{Quan sát thành phần danh sách Top-10 trên tập huấn luyện.}
+Để kiểm tra xem danh sách gợi ý của KNN có thực sự dồn về nhóm phim ít lượt đánh giá hay không mà vẫn tuyệt đối không sử dụng tập kiểm tra, nhóm chạy kịch bản kiểm tra thành phần danh sách trên riêng dữ liệu huấn luyện của fold 1 với $50$ người dùng lấy mẫu ngẫu nhiên theo hạt giống $42$ và cùng cấu hình cố định:
+\begin{quote}\raggedright\small
+\texttt{python project/src/check\_knn\_list\_composition.py --data-dir <thư\_mục\_ml-100k>}
+\end{quote}
+Kết quả quan sát trên $500$ vị trí gợi ý ($50$ người dùng $\times$ $10$ phim) cho thấy sự khác biệt rất rõ về độ phổ biến huấn luyện của các phim được chọn:
+\begin{itemize}
+    \item Trung vị số lượt đánh giá trong tập huấn luyện của các phim nằm trong Top-10 chỉ là \textbf{1.0} đối với User-KNN và \textbf{2.0} đối với Item-KNN, so với trung vị \textbf{22.0} của toàn bộ $1\,650$ phim có đánh giá trong fold 1; ở cùng kiểm tra này, trung vị của SVD là \textbf{154.0} và của Popularity là \textbf{368.0}.
+    \item Tỷ lệ lượt gợi ý rơi vào nhóm phim có tối đa $5$ lượt đánh giá trong tập huấn luyện lên tới \textbf{88.0\%} ở User-KNN và \textbf{85.8\%} ở Item-KNN, trong khi nhóm phim này chiếm \textbf{25.0\%} số phim có đánh giá của fold 1 và nhận \textbf{0.0\%} lượt gợi ý ở cả SVD lẫn Popularity.
+    \item Toàn bộ $500$ vị trí gợi ý của User-KNN và Item-KNN chỉ tập trung vào lần lượt \textbf{29} và \textbf{37} bộ phim riêng biệt (so với \textbf{93} phim ở SVD và \textbf{42} phim ở Popularity). Đồng thời, dù cùng xếp hạng theo điểm ước lượng thô chưa cắt, tỷ lệ vị trí có điểm thô vượt mức trần $5.0$ đạt \textbf{30.0\%} ở User-KNN và \textbf{45.0\%} ở Item-KNN, so với chỉ \textbf{5.0\%} ở SVD.
+\end{itemize}
+Các số liệu trên cung cấp tương quan trực tiếp trên tập huấn luyện phù hợp với cơ chế giả thuyết vừa nêu, nhưng chưa phải là thí nghiệm đối chứng thay đổi $k_{\min}$. Thống nhất với Mục~\ref{sec:gioi-han}, vì nhóm chưa chạy thí nghiệm đối chứng với các giá trị $k_{\min}$ khác, báo cáo chỉ ghi nhận đây là kết quả gắn với cấu hình cố định đã chốt ($k = 40$, $k_{\min} = 1$) và không kết luận rằng KNN nói chung kém ở bài toán xếp hạng.
+Thống nhất với Mục~\ref{sec:gioi-han}, vì nhóm chưa chạy thí nghiệm đối chứng với các giá trị $k_{\min}$ khác, báo cáo chỉ ghi nhận đây là kết quả gắn với cấu hình cố định đã chốt ($k = 40$, $k_{\min} = 1$) và không kết luận rằng KNN nói chung kém ở bài toán xếp hạng.
+
+\paragraph{Chi phí tính toán và các hướng cải thiện tiềm năng.}
+Bên cạnh đặc tính xếp hạng, các số đo thời gian thực thi chính thức% TODO: thay bằng Bảng~\ref{tab:timing} sau khi tables/timing được chèn vào báo cáo
+\ cho thấy độ trễ gợi ý trung vị của User-KNN ($95.07 \pm 49.19$~ms) và Item-KNN ($95.58 \pm 46.33$~ms) lớn hơn khoảng hai bậc độ lớn so với SVD ($1.29$~ms), Content-Based ($0.61$~ms) và Popularity ($0.46$~ms), do bước chấm điểm phải duyệt từng phim ứng viên để tìm láng giềng thay vì nhân ma trận đồng loạt. Tuân thủ giao thức đã thống nhất, nhóm không điều chỉnh tham số sau khi xem kết quả kiểm tra. Trong các mở rộng về sau---nếu thực hiện chọn tham số trên tập validation tách từ tập huấn luyện---một số hướng cải thiện tiềm năng \emph{chưa được thử nghiệm} trong báo cáo này gồm: tăng ngưỡng $k_{\min}$ để loại bỏ các ước lượng quá ít láng giềng, bổ sung hệ số co (shrinkage) cho độ tương đồng khi số mục đánh giá chung nhỏ, hoặc xếp hạng ứng viên theo tổng điểm có trọng số độ tương đồng thay vì giá trị trung bình ước lượng thuần túy.
