@@ -7,6 +7,32 @@ Dự án được tổ chức thành các thành phần chính: mã nguồn mô 
 
 Bộ dữ liệu MovieLens 100K được tải và giải nén riêng bên ngoài repository, không được commit cùng mã nguồn. Thực nghiệm sử dụng năm folds \texttt{u1}--\texttt{u5}; với mỗi fold, mô hình được huấn luyện trên \texttt{u\{n\}.base} và đánh giá trên \texttt{u\{n\}.test} tương ứng.
 
+Hình~\ref{fig:quy-trinh} tóm tắt luồng xử lý cho một fold: tập train dùng để huấn luyện mô hình, còn tập test được giữ riêng để đánh giá. Quy trình đánh giá được lặp lại trên năm fold; demo sử dụng mô hình đã huấn luyện để minh họa gợi ý.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=blue!45!black, rounded corners=2pt, fill=blue!4,
+    minimum width=3.3cm, minimum height=1.05cm, align=center, font=\small},
+  flow/.style={-{Stealth[length=2mm]}, thick, draw=blue!55!black},
+  node distance=1.25cm and 0.8cm]
+  \node[box] (data) {MovieLens 100K\\một fold};
+  \node[box, right=of data] (train) {Train\\\texttt{u\{n\}.base}};
+  \node[box, below=of train] (test) {Test\\\texttt{u\{n\}.test}};
+  \node[box, right=of train] (model) {Huấn luyện\\mô hình};
+  \node[box, below=of model] (eval) {Đánh giá\\RMSE, MAE, P@10};
+  \node[box, below=of eval] (demo) {Demo Streamlit\\gợi ý phim};
+  \draw[flow] (data) -- (train);
+  \draw[flow] (data.south) |- (test.west);
+  \draw[flow] (train) -- (model);
+  \draw[flow] (test) -- (eval);
+  \draw[flow] (model) -- (eval);
+  \draw[flow] (model.east) -- ++(.35,0) |- (demo.east);
+\end{tikzpicture}
+\caption{Quy trình huấn luyện, đánh giá và minh họa gợi ý cho một fold.}
+\label{fig:quy-trinh}
+\end{figure}
+
 \subsection{Môi trường triển khai}
 
 Môi trường thực nghiệm chính thức sử dụng Python 3.11.9 (64-bit) trên Windows 11 Pro 64-bit. Các thư viện được cố định phiên bản trong \texttt{requirements.txt}, bao gồm NumPy, pandas, SciPy, scikit-learn, PyYAML, Matplotlib, Streamlit, pytest và scikit-surprise. Danh sách phiên bản thực tế của môi trường chạy được lưu trong \texttt{project/results/official/pip\_freeze.txt}.
