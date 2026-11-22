@@ -185,11 +185,14 @@ Install the required dependencies:
 python -m pip install -r requirements.txt
 ```
 
-Set the path to the extracted MovieLens 100K directory:
+Set the path to the extracted MovieLens 100K directory. Replace `<your-name>` and the rest of the example path with the actual folder on your machine; it must directly contain `u.item` and the fold files:
 
 ```powershell
-$env:ML100K_DIR = "data\ml-100k"
+$env:ML100K_DIR = "C:\Users\<your-name>\Downloads\ml-100k\ml-100k"
+Test-Path (Join-Path $env:ML100K_DIR "u1.base")
 ```
+
+The check should print `True`. Set `ML100K_DIR` again when opening a new PowerShell session.
 
 Use `python -m pip` rather than a standalone `pip` command to ensure that packages are installed into the active virtual environment.
 
