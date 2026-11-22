@@ -3,7 +3,7 @@
 
 \textbf{Phương pháp.} Bản đăng ký nêu hai nhóm: Content-Based và Collaborative Filtering (User-KNN, Item-KNN, SVD). Nhóm giữ cả hai nhóm và bổ sung baseline Popularity cùng hai baseline điểm trung bình (Global mean, User mean) làm mốc so sánh.
 
-\textbf{Đặc trưng Content-Based.} Bản đăng ký dùng thể loại và từ khóa. MovieLens 100K không có trường từ khóa, nên cấu hình chính thức chỉ dùng 19 cờ thể loại.
+\textbf{Đặc trưng Content-Based.} Bản đăng ký dùng thể loại và từ khóa. MovieLens 100K không có trường từ khóa, nên cấu hình chính thức chỉ dùng 19 cờ thể loại. Bản đăng ký mô tả Content-Based bằng độ tương đồng cosine giữa các phim. Cài đặt giữ cosine trên vector TF-IDF cho dự đoán điểm (lân cận nội dung của chính người dùng, \(k=40\)), còn xếp hạng Top-10 dùng thêm hồ sơ người dùng: tổng có trọng số \((r-3)\) của vector các phim đã đánh giá, chuẩn hóa L2, rồi xếp phim theo cosine với hồ sơ đó (mô tả đầy đủ ở phần Content-Based Filtering của Mục 4.3).
 
 \textbf{Chia dữ liệu.} Bản đăng ký nêu 5-fold cross-validation. Nhóm dùng năm cặp train/test có sẵn \texttt{u1}--\texttt{u5} của MovieLens thay vì tự tạo cách chia, nên đây là cách cụ thể hóa hơn là thay đổi.
 
