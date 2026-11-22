@@ -2,6 +2,9 @@
 
 This file documents the AI tools used during the project, their purposes, the outputs retained, and the methods used to review and verify those outputs.
 
+## Tools and purposes / Công cụ và mục đích
+
+<!-- BEGIN:AI_TOOLS_AND_PURPOSES -->
 | Tool | Purpose | Output used | How it was checked |
 | --- | --- | --- | --- |
 | Claude Code | Drafted the shared recommender API, experiment config, dependencies, and ignore rules (branch `codex/shared-api-config`, Refs #4) | `.gitignore`, `requirements.txt`, `project/configs/default.yaml`, `project/src/config.py`, `project/src/recommender.py`, `project/tests/test_recommender.py`, `project/README.md` | The submitter read the full diff and ran `pytest -q project/tests` (6 passed) in a fresh virtual environment installed from `requirements.txt` |
@@ -13,8 +16,16 @@ This file documents the AI tools used during the project, their purposes, the ou
 | Gemini (Google) | Assisted Nguyen Thai An with verifying official results and generated LaTeX tables (PR #18, #19), drafting and revising the KNN and cold-start report sections, and writing the training-only Top-10 list composition check script and its unit tests (PR #25 and follow-up cleanup PR, Refs #8) | `report/sections/04-3-3-knn.tex`, `report/sections/06-2-cold-start-knn.tex`, `project/src/check_knn_list_composition.py`, `project/tests/test_knn_list_composition.py`, `docs/CONTRIBUTIONS.md`, `docs/AI_USAGE.md` | All reported metrics were cross-checked against `project/results/official/` CSVs and `report/tables/`. Executed `check_knn_list_composition.py` locally on `u1.base` (`seed=42`) to verify every list-composition figure, ran `python -m pytest -q -W error::RuntimeWarning project/tests` (125 passed), compiled the report with XeLaTeX to verify layout/references, and reviewed all diffs against teammate comments. |
 | Claude Code | Fixed bugs in and added tests for the User-KNN and Item-KNN recommenders and the cold-start script drafted with Gemini (PR #16 and #17) | `project/src/knn.py`, `project/src/run_cold_start.py`, `project/tests/test_knn.py`, `project/tests/test_cold_start.py`, `project/tests/test_knn_fast_ranking.py`, `project/README.md` | Commits carry Claude Code co-author trailers (3b2b241, bfdd5b0, 8d8efa7). The submitter read the diffs and ran `python -m pytest -q -W error::RuntimeWarning project/tests` (125 passed on main at e66b05c). |
 | Claude (Anthropic, chat assistant) | Used by Nguyen The Tai as an adviser: reviewing results and pull requests, checking numbers against the official CSV files, and drafting report sections 01, 04-3-2, 07, 08, 09, 10, 11 and 12, the figure script `report/make_report_figures.py`, and the first slide draft | `report/sections/01-tom-tat.tex`, `04-3-2-cb-svd.tex`, `06-3-bieu-do.tex`, `07-gioi-han.tex`, `08-thay-doi.tex`, `09-dong-gop-ai.tex`, `10-ket-luan.tex`, `11-tai-lieu-tham-khao.tex`, `12-phu-luc-a.tex`, `report/make_report_figures.py`, `report/figures/fig_*.pdf` | Nguyen The Tai read the drafts; numbers were checked against `project/results/official/*.csv`; the figures were generated from those CSV files and have not yet been re-run on a member's machine; the report was built with XeLaTeX and checked for undefined references. |
+<!-- END:AI_TOOLS_AND_PURPOSES -->
+
+## Verification / Kiểm tra
+
+<!-- BEGIN:AI_VERIFICATION -->
+Each row above records how that output was checked (column "How it was checked"). On the final commit the full test suite passes (`python -m pytest -q -W error::RuntimeWarning -p no:cacheprovider project/tests`: 125 passed, Python 3.11.9).
 
 AI-generated suggestions and code were reviewed and tested by project members. All final project decisions, validation activities, and submitted changes remain the responsibility of the team.
+<!-- END:AI_VERIFICATION -->
+
 ## Additional project assistance
 
 OpenAI Codex/ChatGPT assisted Sương with data loading, validation, baseline integration, reviews, explanation and drafting report sections. Codex also assisted with integrating the final draft and, at Sương's request, redesigning the Beamer slides, placing the HUS logo and checking the PDF layout. Code and numerical outputs were checked against the repository, official CSVs and automated tests. The slide PDF was rendered and inspected, and its build log checked for overfull boxes and missing characters; the team must still review the content and presentation.

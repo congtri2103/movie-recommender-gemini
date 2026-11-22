@@ -85,7 +85,7 @@ The group will implement a popularity baseline and four recommender methods (Con
 The project uses the publicly available, anonymized MovieLens 100k dataset, which contains no personally identifiable information (PII). All external open-source libraries (Scikit-learn, Streamlit, Surprise) will be properly cited in accordance with their respective open-source licenses.
 <!-- END:CONSIDERATIONS -->
 
-## Group self-check
+## Group self-check / Nhóm tự kiểm tra
 
 - [x] We have one to five members from the same course, and all listed members agree.
 - [x] Only our founder accepted the Classroom50 assignment.

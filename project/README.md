@@ -4,10 +4,12 @@ This folder contains the reproducible MovieLens 100K experiment pipeline and loc
 
 ## Planned layout
 
+<!-- BEGIN:PROJECT_STRUCTURE -->
 - `src/`: data loader, popularity and mean baselines, Content-Based, User-KNN, Item-KNN, SVD, metrics, evaluation runner, and app.
 - `configs/default.yaml`: folds, fixed model settings, seed, relevance threshold, and Top-K. Do not store machine-specific paths.
 - `tests/`: loader/split checks, metric hand calculations, candidate filtering, and recommender sanity checks.
 - `results/`: generated per-fold and summary CSVs and charts; do not fabricate results.
+<!-- END:PROJECT_STRUCTURE -->
 
 ## Data and folds
 
@@ -25,6 +27,7 @@ Download MovieLens 100K locally. Do not commit the dataset. Use `u1` through `u5
 
 ## Setup
 
+<!-- BEGIN:SETUP -->
 Use Python 3.11.9 64-bit (the team's chosen version). Example on Windows: `py -3.11 -m venv .venv` (the `.venv/` folder is ignored by `.gitignore`). If the py launcher is not found, run the python.exe of Python 3.11.9 directly, e.g. `C:\Users\<your-name>\AppData\Local\Programs\Python\Python311\python.exe -m venv .venv`
 
 ```bash
@@ -33,6 +36,7 @@ python -m venv .venv
 pip install -r requirements.txt
 pytest -q project/tests
 ```
+<!-- END:SETUP -->
 
 ## Shared recommender API
 
@@ -86,6 +90,9 @@ The base class provides, identically for every method:
 
 ## Evaluation and reproducibility
 
+<!-- BEGIN:INPUTS_AND_OUTPUTS -->
+Input data: the MovieLens 100K files `u.item`, `u1.base`–`u5.base` and `u1.test`–`u5.test`, read from the folder passed as `--data-dir` (see "Data and folds" above); the dataset is not stored in the repository.
+
 The evaluation configuration is stored in:
 
 `configs/default.yaml`
@@ -101,7 +108,9 @@ The official results include:
 - `cold_start_results.csv`: cold-start results for four models across five folds.
 - `RUN_INFO.md`: commit, environment, commands, execution details, and SHA-256 checksums.
 - `pip_freeze.txt`: exact Python package versions used for the official run.
+<!-- END:INPUTS_AND_OUTPUTS -->
 
+<!-- BEGIN:REPRODUCTION -->
 The official benchmark was run on commit `75aa583`, using Python 3.11.9 and the unchanged `configs/default.yaml`. The test suite passed 110 tests before the official evaluation.
 
 ### Evaluation runner
@@ -174,6 +183,7 @@ python -m pytest -q -W error::RuntimeWarning -p no:cacheprovider project/tests
 Keep reproduced outputs separate from official results. Do not overwrite or modify the committed official benchmark files.
 
 Execution times depend on the machine and the individual run. Use them primarily to compare orders of magnitude between models, rather than to interpret small timing differences across separate runs.
+<!-- END:REPRODUCTION -->
 
 ## Demo
 The primary demo is `app/streamlit_app.py` (Vietnamese interface; all data and model logic is in `src/demo_utils.py`). In the sidebar you choose the MovieLens data folder, a fold (u1–u5; the model is trained on that fold's `u{n}.base`), a model, and a user from that fold's training data. The app then shows:
@@ -210,3 +220,12 @@ The demo is illustrative and is not a replacement for the official evaluation ru
 Recommendation scores from different models may use different scales, such as predicted ratings, popularity counts, or cosine similarities. These scores should not be directly compared across different models.
 
 The official quantitative results should be taken from the evaluation outputs rather than inferred from individual demo recommendations.
+
+## Known limitations / Giới hạn đã biết
+
+<!-- BEGIN:LIMITATIONS -->
+- Each model uses one fixed configuration and a single seed (42); hyperparameters were not tuned, and the standard deviations only reflect differences between the five folds.
+- Evaluation is offline: test-catalog movies a user did not rate are treated as non-relevant, although the data cannot show whether the user would like them, so Precision@10 may underestimate every model.
+- No statistical significance test was run; for example, the RMSE gap between SVD and Item-KNN is smaller than the fold-to-fold standard deviation.
+- Timing was measured on one machine, and all conclusions apply only to MovieLens 100K with the u1–u5 splits. See section 7 of the report (`report/report.pdf`) and "Demo limitations" above.
+<!-- END:LIMITATIONS -->
