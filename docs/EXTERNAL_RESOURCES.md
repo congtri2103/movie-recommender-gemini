@@ -16,3 +16,4 @@ by the project, including their versions or access dates where relevant.
 | Matplotlib | https://matplotlib.org/ | 3.11.2 | Charts. |
 | PyYAML | https://pyyaml.org/ | 6.0.3 | Experiment configuration. |
 | pytest | https://docs.pytest.org/ | 8.4.2 | Automated tests. |
+| HUS logo | Extracted from `Limitations_of_Logic.pdf`, a presentation in the lecturer's GitHub course materials | Original source and permission to reuse the logo have not been independently verified | Used on the report cover and presentation slides; stored as `report/figures/hus-logo.png`. |

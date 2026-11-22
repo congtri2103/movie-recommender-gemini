@@ -25,7 +25,7 @@ Theo định nghĩa ở Mục 4.4, Precision@10 báo cáo trong Bảng~\ref{tab:
 Trái ngược với kết quả xếp hạng, cả hai mô hình KNN đều cho sai số dự đoán điểm thuộc nhóm tốt trong Bảng~\ref{tab:quality}. Item-KNN đạt RMSE $0.9427 \pm 0.0062$ và MAE $0.7408 \pm 0.0041$, rất gần với SVD ($0.9378 \pm 0.0106$ và $0.7395 \pm 0.0077$; như đã lưu ý ở Mục~\ref{sec:gioi-han}, chênh lệch RMSE nhỏ hơn độ lệch chuẩn giữa các fold nên không khẳng định thứ bậc vững giữa hai mô hình này). User-KNN đạt RMSE $0.9561 \pm 0.0079$ và MAE $0.7552 \pm 0.0057$, thấp hơn rõ rệt so với Content-Based ($1.0335$ / $0.8230$) và User mean ($1.0437$ / $0.8362$). Tỷ lệ dùng dự phòng trên tập kiểm tra của cả hai mô hình KNN cũng rất nhỏ, trung bình $33.4$ trên $20{,}000$ cặp kiểm tra mỗi fold ($0.167\%$, độ phủ $99.833\%$, bằng SVD vì chỉ phát sinh ở các phim chưa xuất hiện trong tập huấn luyện).
 
 \paragraph{Kiểm chứng cài đặt và giải thích phù hợp nhất cho quan sát.}
-Các ca kiểm thử tự động trong dự án xác nhận rằng đường tính điểm xếp hạng nhanh của User-KNN và Item-KNN khớp với hàm ước lượng \texttt{KNNWithMeans.estimate()} của thư viện Surprise trong sai số $\le 10^{-9}$, xử lý đúng ngưỡng $k_{\min}$ và cơ chế dự phòng cho người dùng lạ ($64$ ca kiểm thử riêng cho đường xếp hạng nhanh), trong khi việc loại bỏ phim đã đánh giá trong tập huấn luyện khỏi tập ứng viên được kiểm tra ở bộ kiểm thử của lớp cơ sở \texttt{Recommender} và bộ kiểm thử KNN. Các phép kiểm thử này cho thấy kết quả thấp không bắt nguồn từ lỗi sai lệch trong phép tính điểm hay lọc ứng viên.
+Các ca kiểm thử tự động trong dự án đối chiếu đường tính điểm xếp hạng nhanh của User-KNN và Item-KNN với hàm ước lượng \texttt{KNNWithMeans.estimate()} của thư viện Surprise trong sai số $\le 10^{-9}$, kiểm tra ngưỡng $k_{\min}$ và cơ chế dự phòng cho người dùng lạ ($64$ ca kiểm thử riêng cho đường xếp hạng nhanh). Việc loại bỏ phim đã đánh giá trong tập huấn luyện khỏi tập ứng viên được kiểm tra trong bộ kiểm thử của lớp cơ sở \texttt{Recommender} và bộ kiểm thử KNN. Trong phạm vi các trường hợp đã kiểm thử, nhóm chưa phát hiện sai lệch ở phép tính điểm hoặc lọc ứng viên; các kiểm thử không loại trừ mọi lỗi có thể xảy ra.
 
 Giải thích phù hợp nhất với các quan sát hiện có---nhưng chưa được kiểm chứng bằng thí nghiệm đối chứng thay đổi $k_{\min}$---nằm ở sự tương tác giữa cấu hình cố định ($k = 40$, $k_{\min} = 1$, không có hệ số co độ tương đồng) với việc xếp hạng toàn danh mục theo điểm dự đoán thô:
 \begin{enumerate}
@@ -37,7 +37,7 @@ Giải thích phù hợp nhất với các quan sát hiện có---nhưng chưa �
 \paragraph{Quan sát thành phần danh sách Top-10 trên tập huấn luyện.}
 Để kiểm tra xem danh sách gợi ý của KNN có thực sự dồn về nhóm phim ít lượt đánh giá hay không mà vẫn tuyệt đối không sử dụng tập kiểm tra, nhóm chạy kịch bản kiểm tra thành phần danh sách trên riêng dữ liệu huấn luyện của fold 1 với $50$ người dùng lấy mẫu ngẫu nhiên theo hạt giống $42$ và cùng cấu hình cố định:
 \begin{quote}\raggedright\small
-\texttt{python project/src/check\_knn\_list\_composition.py --data-dir <thư\_mục\_ml-100k>}
+\texttt{python project/src/check\_knn\_list\_composition.py --data-dir "\$data"}
 \end{quote}
 Kết quả quan sát trên $500$ vị trí gợi ý ($50$ người dùng $\times$ $10$ phim) cho thấy sự khác biệt rất rõ về độ phổ biến huấn luyện của các phim được chọn:
 \begin{itemize}

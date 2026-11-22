@@ -1,111 +1,413 @@
-\documentclass[aspectratio=169,11pt]{beamer}
+\documentclass[10pt,aspectratio=141]{beamer}
 \usepackage{fontspec}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\usepackage{booktabs}
 \usepackage{graphicx}
+\usepackage{hyperref}
 \setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
 \setsansfont{lmsans10-regular.otf}[BoldFont=lmsans10-bold.otf,ItalicFont=lmsans10-oblique.otf,BoldItalicFont=lmsans10-boldoblique.otf]
-\usetheme{Madrid}
-\definecolor{myblue}{RGB}{27,55,90}
-\definecolor{myteal}{RGB}{0,115,120}
-\setbeamercolor{structure}{fg=myblue}
-\setbeamercolor{frametitle}{fg=white,bg=myblue}
+\setmonofont{lmmono10-regular.otf}
+\definecolor{husred}{RGB}{166,18,25}
+\definecolor{huslight}{RGB}{246,199,201}
+\definecolor{husgold}{RGB}{255,247,200}
+\definecolor{husblue}{RGB}{30,78,132}
+\setbeamercolor{normal text}{fg=black,bg=white}
+\setbeamercolor{frametitle}{fg=husred,bg=white}
+\setbeamercolor{structure}{fg=husred}
+\setbeamercolor{block title}{fg=husred,bg=husgold}
+\setbeamercolor{block body}{fg=black,bg=husgold}
+\setbeamerfont{frametitle}{size=\Large}
 \setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{itemize item}{\color{husred}\scriptsize$\blacksquare$}
+\setbeamertemplate{itemize subitem}{\color{husred}\scriptsize$\blacktriangleright$}
+\setbeamersize{text margin left=8mm,text margin right=21mm}
+\setlength{\parskip}{3pt}
+\graphicspath{{../report/figures/}}
+\def\speaker{Cả nhóm}
+\newcommand{\talk}[1]{\def\speaker{#1}}
+\setbeamertemplate{frametitle}{\vspace{1mm}\insertframetitle\par\vspace{2mm}}
+\setbeamertemplate{background canvas}{
+  \begin{tikzpicture}[remember picture,overlay]
+    \ifnum\insertframenumber>1
+      \draw[husred,line width=1.4pt] ([xshift=7mm,yshift=-16mm]current page.north west) -- ([xshift=-18mm,yshift=-16mm]current page.north east);
+      \draw[huslight,line width=1.4pt] ([xshift=-18mm,yshift=-16mm]current page.north east) -- ([xshift=-18mm,yshift=8mm]current page.south east);
+      \node[anchor=north east,inner sep=0pt] at ([xshift=-3mm,yshift=-1mm]current page.north east) {\includegraphics[height=13mm,keepaspectratio]{hus-logo.png}};
+      \node[anchor=north west,text=husred,align=left,font=\fontsize{5}{6}\selectfont] at ([xshift=-16mm,yshift=-20mm]current page.north east) {MAT1206E\\[1mm]Movie\\Recommender\\[3mm]\speaker\\[5mm]Bài toán\\[1mm]Phương pháp\\[1mm]Dữ liệu\\và đánh giá\\[1mm]Kết quả\\[1mm]Demo};
+      \node[circle,draw=huslight,text=husred,inner sep=1.2pt,font=\fontsize{5}{6}\selectfont] at ([xshift=-18mm,yshift=8mm]current page.south east) {\insertframenumber};
+    \fi
+  \end{tikzpicture}
+}
 \title{Hệ thống gợi ý phim}
-\subtitle{So sánh các phương pháp trên MovieLens 100K}
-\author{Nguyễn Thế Tài \quad Trần Thị Minh Sương\\ Nguyễn Thái An \quad Nguyễn Thị Hồng Ngọc}
-\institute{MAT1206E -- Nhập môn Trí tuệ Nhân tạo}
+\subtitle{So sánh Content-Based và Collaborative Filtering trên MovieLens 100K}
+\author{Nguyễn Thế Tài \quad Trần Thị Minh Sương\\[1mm] Nguyễn Thái An \quad Nguyễn Thị Hồng Ngọc}
+\institute{MAT1206E -- Nhập môn Trí tuệ Nhân tạo\\Trường Đại học Khoa học Tự nhiên, ĐHQGHN}
 \date{2026}
 \begin{document}
-\begin{frame}\titlepage\end{frame}
-\begin{frame}{Bài toán và câu hỏi}
-\begin{itemize}\setlength\itemsep{1em}
-\item Gợi ý phim phù hợp cho người dùng dựa trên lịch sử đánh giá hoặc đặc trưng phim.
-\item So sánh chất lượng dự đoán điểm, chất lượng top-10 và chi phí tính toán.
-\item Khảo sát người dùng có ít đánh giá qua thí nghiệm cold-start.
-\end{itemize}
+\talk{Tài}
+
+\begin{frame}[plain]
+  \vspace{4mm}
+  {\color{husred}\large VNU-HUS MAT1206E: Nhập môn Trí tuệ Nhân tạo}
+  \vfill\centering
+  {\color{husred}\LARGE\bfseries Hệ thống gợi ý phim\par}
+  \vspace{3mm}
+  {\large So sánh các phương pháp trên MovieLens 100K\par}
+  \vfill
+  {\normalsize Nguyễn Thế Tài \quad Trần Thị Minh Sương\\[1mm]
+  Nguyễn Thái An \quad Nguyễn Thị Hồng Ngọc\par}
+  \vspace{5mm}
+  {\small Trường Đại học Khoa học Tự nhiên, ĐHQGHN\par}
+  \vspace{2mm}
+  \includegraphics[height=13mm,keepaspectratio]{hus-logo.png}\par
 \end{frame}
-\begin{frame}{Dữ liệu MovieLens 100K}
-\begin{columns}[T]
-\column{.53\textwidth}
-\begin{itemize}\setlength\itemsep{.8em}
-\item 100.000 đánh giá, 943 người dùng, 1.682 phim.
-\item Mỗi đánh giá gồm người dùng, phim, điểm 1--5 và thời gian.
-\item Thông tin phim gồm 19 cờ thể loại; không có trường từ khóa riêng.
-\end{itemize}
-\column{.42\textwidth}
-\begin{block}{Năm fold có sẵn}
-Mỗi fold: 80.000 đánh giá train và 20.000 đánh giá test. Chỉ dùng train để học mô hình.
-\end{block}
-\end{columns}
-\end{frame}
-\begin{frame}{Các phương pháp}
-\begin{itemize}\setlength\itemsep{.7em}
-\item \textbf{Popularity}: xếp theo số lượt đánh giá trong train.
-\item \textbf{Global Mean / User Mean}: mốc dự đoán điểm trung bình.
-\item \textbf{Content-Based}: thể loại, TF-IDF và cosine theo hồ sơ người dùng.
-\item \textbf{User-KNN / Item-KNN}: tương đồng giữa người dùng / phim.
-\item \textbf{SVD}: phân rã ma trận có độ lệch.
-\end{itemize}
-\end{frame}
-\begin{frame}{Thiết kế đánh giá}
-\begin{enumerate}\setlength\itemsep{.8em}
-\item Huấn luyện trên \texttt{u\{n\}.base}; đánh giá trên \texttt{u\{n\}.test}, với $n=1,\ldots,5$.
-\item Loại phim đã chấm trong train khỏi tập ứng viên; phá hòa theo mã phim.
-\item Điểm test $\geq 4$ là liên quan; Precision@10 trên người dùng đủ điều kiện.
-\item RMSE/MAE cho dự đoán điểm; đo riêng thời gian huấn luyện và gợi ý.
+
+\begin{frame}{Nội dung}
+\begin{enumerate}
+  \item Bài toán, dữ liệu và cách chia train/test
+  \item Các phương pháp và thước đo đánh giá
+  \item Kết quả chính, cold-start và phân tích KNN
+  \item Demo, giới hạn và kết luận
 \end{enumerate}
+\vspace{4mm}
+\begin{block}{Câu hỏi xuyên suốt}
+  Đoán đúng số sao người dùng sẽ chấm có đồng nghĩa với gợi ý đúng những phim họ thích?
+\end{block}
 \end{frame}
-\begin{frame}{Chất lượng gợi ý Top-10}
-\centering\includegraphics[height=.68\textheight,keepaspectratio]{../report/figures/fig_precision.pdf}\\
-\scriptsize Trung bình qua 5 fold; cao hơn tốt hơn. Nguồn: CSV chính thức, commit chạy \texttt{75aa583}.
+
+\begin{frame}{Bài toán và mục tiêu}
+\begin{itemize}
+  \item \textbf{Bài toán:} gợi ý phim phù hợp từ lịch sử đánh giá và thông tin phim.
+  \item \textbf{Đầu vào:} lượt đánh giá của người dùng và thể loại phim.
+  \item \textbf{Đầu ra:} danh sách tối đa 10 phim chưa được người dùng chấm trong tập train.
+  \item \textbf{Mục tiêu:} so sánh Popularity, Content-Based, User-KNN, Item-KNN và SVD.
+  \item Hai baseline điểm trung bình được dùng làm mốc dự đoán rating.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\scriptsize,align=center},node distance=5mm]
+  \node[draw=husred,rounded corners,fill=husgold,minimum width=25mm,minimum height=9mm] (history) {Lịch sử đánh giá};
+  \node[draw=husred,rounded corners,fill=husgold,right=of history,minimum width=25mm,minimum height=9mm] (model) {Mô hình gợi ý};
+  \node[draw=husred,rounded corners,fill=husgold,right=of model,minimum width=25mm,minimum height=9mm] (list) {Phim chưa\\được đánh giá};
+  \draw[->,husred,thick] (history)--(model);
+  \draw[->,husred,thick] (model)--(list);
+\end{tikzpicture}
+\end{center}
+\begin{block}{Phạm vi}
+  Đánh giá offline trên MovieLens 100K và demo Streamlit chạy cục bộ.
+\end{block}
 \end{frame}
-\begin{frame}{Sai số dự đoán điểm}
-\centering\includegraphics[height=.68\textheight,keepaspectratio]{../report/figures/fig_sai_so.pdf}\\
-\scriptsize RMSE và MAE: thấp hơn tốt hơn. Popularity không dự đoán điểm.
-\end{frame}
-\begin{frame}{Kết quả chính}
-\begin{itemize}\setlength\itemsep{.9em}
-\item Popularity có Precision@10 trung bình cao nhất: \textbf{0,1568}.
-\item SVD có sai số thấp nhất: RMSE \textbf{0,9378}, MAE \textbf{0,7395}; Precision@10 là \textbf{0,0909}.
-\item Hai baseline điểm trung bình hòa điểm theo phim; thứ tự do mã phim quyết định.
-\item Kết quả áp dụng cho dữ liệu và giao thức đánh giá của nhóm.
+
+\begin{frame}{Quy trình dự án}
+\centering
+\begin{tikzpicture}[node distance=3mm, every node/.style={font=\small}]
+ \node[draw=husred,rounded corners,align=center,minimum width=20mm,minimum height=14mm] (d) {MovieLens\\100K};
+ \node[draw=husred,rounded corners,align=center,right=of d,minimum width=20mm,minimum height=14mm] (p) {Nạp dữ liệu\\5 fold};
+ \node[draw=husred,rounded corners,align=center,right=of p,minimum width=20mm,minimum height=14mm] (m) {Huấn luyện\\mô hình};
+ \node[draw=husred,rounded corners,align=center,right=of m,minimum width=20mm,minimum height=14mm] (e) {Đánh giá\\và demo};
+ \draw[->,husred,thick] (d)--(p); \draw[->,husred,thick] (p)--(m); \draw[->,husred,thick] (m)--(e);
+\end{tikzpicture}
+\vspace{7mm}
+\begin{itemize}
+  \item Train: dữ liệu để huấn luyện; mô hình được tạo mới ở mỗi fold.
+  \item Test: dữ liệu để đánh giá; không dùng để học hoặc chọn tham số.
+  \item Kết quả và cấu hình được lưu để nhóm kiểm tra, tái tạo.
 \end{itemize}
 \end{frame}
-\begin{frame}{Người dùng có ít đánh giá}
-\begin{columns}
-\column{.48\textwidth}
-\begin{itemize}\setlength\itemsep{.7em}
-\item Chọn 50 người dùng cố định; giữ 5 đánh giá train/người/fold.
-\item Đo Precision@10 với người dùng có phim liên quan trong test.
-\item So sánh Popularity, Content-Based và hai KNN.
+
+\talk{Sương}
+
+\begin{frame}{MovieLens 100K: dữ liệu}
+\begin{itemize}
+  \item 100,000 lượt đánh giá, 943 người dùng và 1,682 phim.
+  \item Mỗi lượt đánh giá gồm mã người dùng, mã phim, điểm 1--5 và thời điểm.
+  \item \texttt{u.item} chứa tên phim và 19 cột thể loại; không có trường từ khóa riêng.
+  \item Các mã là định danh, không coi là đại lượng số liên tục.
 \end{itemize}
-\column{.5\textwidth}
-\includegraphics[width=\linewidth,keepaspectratio]{../report/figures/fig_cold_start.pdf}
+\begin{block}{Vì sao chọn?}
+  Quy mô vừa sức và có sẵn năm cặp train/test để so sánh các phương pháp.
+\end{block}
+{\scriptsize Nguồn: GroupLens Research, MovieLens 100K; kiểm tra bộ dữ liệu cục bộ.}
+\end{frame}
+
+\begin{frame}{Năm fold: train và test}
+\begin{itemize}
+  \item Dùng các cặp \texttt{u1.base}/\texttt{u1.test} đến \texttt{u5.base}/\texttt{u5.test}.
+  \item Mỗi fold gồm \textbf{80,000} rating train và \textbf{20,000} rating test.
+  \item Mỗi mô hình lần lượt học và được đánh giá trên cả năm fold.
+  \item Tập ứng viên: toàn danh mục trừ phim user đã chấm trong train.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\scriptsize},x=13mm,y=4.5mm]
+  \foreach \row in {1,...,5} {
+    \node[anchor=east] at (-.2,-\row) {Fold \row};
+    \foreach \col in {1,...,5} {
+      \ifnum\row=\col
+        \fill[husred] (\col-1,-\row-.32) rectangle ++(.91,.64);
+      \else
+        \fill[huslight] (\col-1,-\row-.32) rectangle ++(.91,.64);
+      \fi
+    }
+  }
+  \fill[huslight] (5.7,-2) rectangle ++(.35,.55); \node[anchor=west] at (6.1,-1.73) {Train};
+  \fill[husred] (5.7,-3.2) rectangle ++(.35,.55); \node[anchor=west] at (6.1,-2.93) {Test};
+\end{tikzpicture}
+
+{\scriptsize Sơ đồ minh họa vị trí tập test qua năm fold.}
+\end{center}
+\begin{block}{Không nhầm}
+  Năm fold không phải năm mô hình: mỗi mô hình có năm lần đánh giá.
+\end{block}
+\end{frame}
+
+\talk{Tài}
+
+\begin{frame}{Content-Based: đặc trưng và hồ sơ người dùng}
+\begin{itemize}
+  \item Phim được biểu diễn bằng vector TF-IDF từ \textbf{19 cờ thể loại}.
+  \item Hồ sơ người dùng được tạo từ các phim đã chấm trong train:
+  \[
+     \mathbf p_u=\operatorname{norm}\left(\sum_{i\in I_u}(r_{ui}-3)\mathbf v_i\right).
+  \]
+  \item Điểm trên 3 tăng, điểm dưới 3 giảm đóng góp của phim vào hồ sơ.
+  \item Điểm xếp hạng là cosine giữa hồ sơ \(\mathbf p_u\) và phim ứng viên \(\mathbf v_j\).
+  \item Nếu tổng hồ sơ bằng không, dùng tổng vector phim đã đánh giá làm dự phòng.
+\end{itemize}
+\begin{block}{Hai đường tính}
+  Xếp hạng bằng cosine; dự đoán rating dùng phép tính riêng từ các phim đã chấm tương tự.
+\end{block}
+\end{frame}
+
+\begin{frame}{SVD: đặc trưng ẩn từ đánh giá}
+\begin{itemize}
+  \item SVD học đặc trưng ẩn của người dùng và phim, kết hợp độ lệch điểm.
+  \item Ước lượng điểm kết hợp trung bình chung, độ lệch và tương tác vector:
+  \[
+  \hat r_{ui}=\mu+b_u+b_i+\mathbf q_i^\top\mathbf p_u.
+  \]
+  \item Cấu hình cố định: 100 nhân tố, 20 epoch, seed 42.
+  \item Dự đoán rating được giới hạn về 1--5; xếp hạng dùng điểm trước khi giới hạn.
+\end{itemize}
+{\scriptsize Nguồn: cấu hình và mã SVD trong \texttt{project/}.}
+\end{frame}
+
+\talk{An}
+
+\begin{frame}{User-KNN và Item-KNN}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.49\textwidth}
+  {\color{husred}\large User-KNN}
+  \begin{itemize}
+    \item So sánh người dùng theo các rating đã có.
+    \item Dùng đánh giá của các người dùng tương tự để ước lượng.
+  \end{itemize}
+\end{column}
+\begin{column}{.49\textwidth}
+  {\color{husred}\large Item-KNN}
+  \begin{itemize}
+    \item So sánh các phim theo rating của người dùng.
+    \item Dùng các phim tương tự đã được người dùng đánh giá.
+  \end{itemize}
+\end{column}
 \end{columns}
+\vspace{3mm}
+\begin{block}{Cấu hình chung}
+KNNWithMeans, cosine: tối đa \(k=40\) láng giềng, tối thiểu \(k_{\min}=1\); học trên train.
+\end{block}
 \end{frame}
-\begin{frame}{Demo và giới hạn}
-\begin{itemize}\setlength\itemsep{.7em}
-\item Demo Streamlit: chọn fold, mô hình, người dùng và xem phim tương tự nếu được hỗ trợ.
-\item Điểm xếp hạng giữa các mô hình có thang khác nhau; điểm thô KNN có thể trên 5.
-\item Trong đánh giá offline, phim chưa được xác nhận liên quan trong test được tính là không liên quan; người dùng vẫn có thể thích phim đó.
-\item Thời gian đo trên một máy, một lần chạy; không kết luận từ chênh lệch nhỏ.
+
+\begin{frame}{KNN: từ dự đoán điểm đến gợi ý}
+\begin{itemize}
+  \item Dự đoán dựa trên trung bình và độ lệch rating của các láng giềng có tương đồng dương.
+  \item Chưa có thông tin phù hợp trong train: dùng \textbf{điểm dự phòng}.
+  \item Dự phòng: điểm trung bình user; nếu user mới, dùng trung bình toàn tập train.
+  \item Dự đoán giới hạn về 1--5; xếp hạng dùng \alert{điểm trước khi giới hạn}.
+  \item Điểm bằng nhau được sắp theo mã phim tăng dần.
 \end{itemize}
 \end{frame}
+
+\talk{Sương}
+
+\begin{frame}{Baseline: mốc so sánh đơn giản}
+\begin{itemize}
+  \item \textbf{Popularity}: xếp theo số rating của phim trong train; không dự đoán điểm.
+  \item \textbf{Global Mean}: dự đoán bằng điểm trung bình toàn tập train.
+  \item \textbf{User Mean}: dự đoán bằng điểm trung bình của người dùng trong train.
+\end{itemize}
+\begin{block}{Tại sao hai baseline trung bình có cùng thứ tự?}
+  Với một user, mọi phim ứng viên nhận cùng điểm; hệ thống phá hòa theo mã phim.
+\end{block}
+\end{frame}
+
+\begin{frame}{RMSE và MAE: sai số dự đoán điểm}
+Với \(n\) rating test, \(r_j\) là điểm thật và \(\hat r_j\) là điểm dự đoán:
+\[
+\mathrm{MAE}=\frac{1}{n}\sum_{j=1}^n |r_j-\hat r_j|,
+\qquad
+\mathrm{RMSE}=\sqrt{\frac{1}{n}\sum_{j=1}^n(r_j-\hat r_j)^2}.
+\]
+\begin{itemize}
+  \item Ví dụ: điểm thật 5, dự đoán 4 thì sai 1 điểm.
+  \item Cả hai chỉ số \textbf{càng nhỏ càng tốt}; RMSE nhạy hơn với sai số lớn.
+  \item Áp dụng cho mô hình dự đoán điểm; Popularity không có RMSE/MAE.
+  \item Giá trị báo cáo là trung bình và độ lệch chuẩn qua 5 fold.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Precision@10: chất lượng danh sách}
+\begin{itemize}
+  \item Phim liên quan là phim có rating test \(\geq 4\).
+  \item Chỉ tính user có lịch sử train và ít nhất một phim liên quan trong test.
+  \item Với danh sách \(L_u\) và tập phim liên quan \(R_u\):
+  \[
+  P@10(u)=\frac{|L_u\cap R_u|}{10}.
+  \]
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[x=7.5mm,every node/.style={font=\scriptsize}]
+  \foreach \i in {1,...,10} {
+    \ifnum\i<4 \fill[husred] (\i-1,0) rectangle ++(.85,.7);
+    \else \fill[huslight] (\i-1,0) rectangle ++(.85,.7); \fi
+    \node[text=white] at (\i-.575,.35) {\i};
+  }
+\end{tikzpicture}
+
+{\scriptsize Ví dụ minh họa: 3 phim liên quan trong Top-10 \(\Rightarrow P@10=0.3\).}
+\end{center}
+\begin{block}{Giới hạn offline}
+  Phim không được xác nhận liên quan trong test được tính không liên quan theo protocol, dù user có thể thích ngoài thực tế.
+\end{block}
+\end{frame}
+
+\begin{frame}{Kết quả: Precision@10}
+\centering
+\includegraphics[width=.99\linewidth,height=.64\textheight,keepaspectratio]{fig_precision.pdf}
+
+{\scriptsize Trung bình qua 5 fold; cao hơn tốt hơn. Nguồn: \texttt{baseline\_summary.csv}.}
+
+\textbf{Popularity cao nhất: 0.1568.}
+\end{frame}
+
+\begin{frame}{Kết quả: RMSE và MAE}
+\centering
+\includegraphics[width=.99\linewidth,height=.64\textheight,keepaspectratio]{fig_sai_so.pdf}
+
+{\scriptsize Trung bình qua 5 fold; thấp hơn tốt hơn. Popularity không dự đoán rating.}
+
+\textbf{SVD có sai số thấp nhất trong các mô hình dự đoán điểm.}
+\end{frame}
+
+\begin{frame}{Diễn giải kết quả chính}
+\begin{itemize}
+  \item \textbf{Popularity:} Precision@10 trung bình cao nhất, \(0.1568\).
+  \item \textbf{SVD:} RMSE \(0.9378\), MAE \(0.7395\), thấp nhất trong các phương pháp dự đoán điểm; Precision@10 là \(0.0909\).
+  \item User-KNN và Item-KNN có sai số rating thấp nhưng Precision@10 rất thấp trong cấu hình này.
+  \item Dự đoán điểm chính xác và chọn ra Top-10 là \alert{hai nhiệm vụ khác nhau}.
+\end{itemize}
+\end{frame}
+
+\talk{An}
+
+\begin{frame}{Cold-start: lịch sử đánh giá hạn chế}
+\begin{enumerate}
+  \item Chọn cố định 50 người dùng có mặt trong train của các fold.
+  \item Giữ ngẫu nhiên 5 rating train cho mỗi người, với seed 42.
+  \item Giữ nguyên dữ liệu train của các người dùng còn lại.
+  \item Huấn luyện Popularity, Content-Based, User-KNN và Item-KNN trên train đã rút gọn.
+  \item Đánh giá Precision@10 cho người được chọn có phim liên quan trong test.
+\end{enumerate}
+\begin{block}{Chú ý}
+  Mỗi fold chỉ có 28--47 người dùng được chọn đủ điều kiện tính chỉ số.
+\end{block}
+\end{frame}
+
+\begin{frame}{Kết quả cold-start}
+\centering
+\includegraphics[width=.97\linewidth,height=.61\textheight,keepaspectratio]{fig_cold_start.pdf}
+
+{\scriptsize Nguồn: \texttt{project/results/official/cold\_start\_results.csv}.}
+\begin{itemize}
+  \item Popularity có Precision@10 trung bình cao nhất trong phép thử này.
+  \item SVD không nằm trong thí nghiệm cold-start đã lưu.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Quan sát thành phần danh sách KNN}
+\begin{itemize}
+  \item Khảo sát bổ sung trên \textbf{train fold 1}: 50 user, 500 vị trí Top-10 mỗi mô hình.
+  \item Tỷ lệ vị trí là phim có không quá 5 rating train:
+\end{itemize}
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+Mô hình / danh mục & User-KNN & Item-KNN & SVD & Fold 1\\
+\midrule
+Tỷ lệ & 88.0\% & 85.8\% & 0.0\% & 25.0\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+{\scriptsize Fold 1: tỷ lệ phim hiếm trong danh mục có đánh giá; các cột mô hình là tỷ lệ vị trí gợi ý.}
+\begin{block}{Cách diễn giải}
+  Đây là quan sát mô tả, \alert{chưa chứng minh nguyên nhân} Precision@10 thấp.
+\end{block}
+{\scriptsize Nguồn: \texttt{check\_knn\_list\_composition.py}; không dùng test cho phép mô tả này.}
+\end{frame}
+
+\talk{Ngọc}
+
+\begin{frame}{Thời gian tính toán}
+\centering
+\includegraphics[width=.99\linewidth,height=.62\textheight,keepaspectratio]{fig_thoi_gian.pdf}
+
+\begin{itemize}
+  \item Đo riêng thời gian huấn luyện và độ trễ gợi ý sau khi huấn luyện.
+  \item Đơn vị: mili giây (ms); trục log cho thấy khác biệt theo bậc độ lớn.
+  \item Đo trên một máy, một lần chạy: chỉ so sánh bậc độ lớn.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Demo Streamlit}
+\begin{enumerate}
+  \item Chọn thư mục MovieLens, fold, mô hình và người dùng.
+  \item Xem các phim user đánh giá cao trong train và danh sách Top-10.
+  \item Đổi mô hình để quan sát danh sách thay đổi.
+  \item Tìm phim tương tự bằng Content-Based, Item-KNN hoặc SVD.
+\end{enumerate}
+\begin{block}{Khi trình bày}
+  Điểm xếp hạng của các mô hình khác thang đo; không so sánh trực tiếp giữa chúng.
+\end{block}
+\end{frame}
+
+\begin{frame}{Giới hạn và hướng phát triển}
+\begin{itemize}
+  \item Dữ liệu thưa: phần lớn cặp người dùng--phim không có đánh giá.
+  \item Trong test, phim không có bằng chứng liên quan được tính là không liên quan.
+  \item Một cấu hình và seed; chưa kiểm định thống kê hay đánh giá với người dùng thực.
+  \item Quan sát về phim ít rating trong Top-10 KNN chưa chứng minh quan hệ nhân quả.
+  \item Có thể thử nhiều seed, chọn tham số bằng validation và đánh giá thêm phản hồi thực.
+\end{itemize}
+\end{frame}
+
 \begin{frame}{Kết luận}
-\begin{itemize}\setlength\itemsep{1em}
-\item Popularity nổi bật theo Precision@10 trong thí nghiệm của nhóm.
-\item SVD dự đoán điểm tốt nhất theo RMSE và MAE; các chỉ số trả lời những câu hỏi khác nhau.
-\item Cần nghiên cứu thêm dữ liệu thưa, danh sách KNN và đánh giá với phản hồi đầy đủ hơn.
+\begin{itemize}
+  \item Popularity dẫn đầu Precision@10 trong thí nghiệm của nhóm.
+  \item SVD có sai số dự đoán rating thấp nhất theo RMSE và MAE.
+  \item KNN có Precision@10 thấp trong cấu hình đã chốt; cần nghiên cứu thêm nguyên nhân.
+  \item Không kết luận một phương pháp tốt nhất trong mọi hệ thống.
 \end{itemize}
+\begin{block}{Thông điệp chính}
+  Chọn mô hình cần dựa vào mục tiêu và giao thức đánh giá.
+\end{block}
 \end{frame}
-\begin{frame}{Tài liệu tham khảo và câu hỏi}
+
+\begin{frame}{Tài liệu và nguồn kết quả}
 \small
-\begin{itemize}\setlength\itemsep{.8em}
-\item GroupLens Research, MovieLens 100K: \url{https://grouplens.org/datasets/movielens/100k/}
-\item F. M. Harper và J. A. Konstan, \textit{The MovieLens Datasets: History and Context}, 2015.
-\item Tài liệu scikit-surprise và scikit-learn; chi tiết trong báo cáo.
-\item Kết quả: \texttt{project/results/official/}; cấu hình: \texttt{project/configs/default.yaml}.
+\begin{itemize}
+  \item GroupLens Research, \textit{MovieLens 100K}: \url{https://grouplens.org/datasets/movielens/100k/}.
+  \item F. M. Harper, J. A. Konstan (2015), \textit{The MovieLens Datasets: History and Context}.
+  \item N. Hug (2020), \textit{Surprise: A Python library for recommender systems}.
+  \item Tài liệu scikit-surprise, scikit-learn và bài giảng học phần.
+  \item Kết quả: \texttt{project/results/official/}, code chạy commit \texttt{75aa583}.
 \end{itemize}
-\vfill\centering\Large Cảm ơn thầy và các bạn!
+\vfill\centering{\color{husred}\Large Cảm ơn thầy và các bạn!}
 \end{frame}
 \end{document}

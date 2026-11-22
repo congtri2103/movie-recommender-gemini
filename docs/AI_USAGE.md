@@ -16,4 +16,6 @@ This file documents the AI tools used during the project, their purposes, the ou
 AI-generated suggestions and code were reviewed and tested by project members. All final project decisions, validation activities, and submitted changes remain the responsibility of the team.
 ## Additional project assistance
 
-OpenAI Codex/ChatGPT assisted Sương with data loading, validation, baseline integration, reviews, explanation and drafting report sections. Codex also assisted with integrating the final draft. Code and numerical outputs were checked against the repository, official CSVs and automated tests; the team remains responsible for reviewing and confirming the final content. Each member should verify and add any omitted AI usage.
+OpenAI Codex/ChatGPT assisted Sương with data loading, validation, baseline integration, reviews, explanation and drafting report sections. Codex also assisted with integrating the final draft and, at Sương's request, redesigning the Beamer slides, placing the HUS logo and checking the PDF layout. Code and numerical outputs were checked against the repository, official CSVs and automated tests. The slide PDF was rendered and inspected, and its build log checked for overfull boxes and missing characters; the team must still review the content and presentation.
+
+As described in the report, Tài also used Claude chat for planning, reviewing outputs and results, and drafting report sections. Each member should verify and add any omitted AI usage. Final decisions and submission remain the team's responsibility.

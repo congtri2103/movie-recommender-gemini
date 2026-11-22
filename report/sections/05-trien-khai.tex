@@ -7,6 +7,32 @@ Dự án được tổ chức thành các thành phần chính: mã nguồn mô 
 
 Bộ dữ liệu MovieLens 100K được tải và giải nén riêng bên ngoài repository, không được commit cùng mã nguồn. Thực nghiệm sử dụng năm folds \texttt{u1}--\texttt{u5}; với mỗi fold, mô hình được huấn luyện trên \texttt{u\{n\}.base} và đánh giá trên \texttt{u\{n\}.test} tương ứng.
 
+Hình~\ref{fig:quy-trinh} tóm tắt luồng xử lý cho một fold: tập train dùng để huấn luyện mô hình, còn tập test được giữ riêng để đánh giá. Quy trình đánh giá được lặp lại trên năm fold; demo sử dụng mô hình đã huấn luyện để minh họa gợi ý.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=blue!45!black, rounded corners=2pt, fill=blue!4,
+    minimum width=3.3cm, minimum height=1.05cm, align=center, font=\small},
+  flow/.style={-{Stealth[length=2mm]}, thick, draw=blue!55!black},
+  node distance=1.25cm and 0.8cm]
+  \node[box] (data) {MovieLens 100K\\một fold};
+  \node[box, right=of data] (train) {Train\\\texttt{u\{n\}.base}};
+  \node[box, below=of train] (test) {Test\\\texttt{u\{n\}.test}};
+  \node[box, right=of train] (model) {Huấn luyện\\mô hình};
+  \node[box, below=of model] (eval) {Đánh giá\\RMSE, MAE, P@10};
+  \node[box, below=of eval] (demo) {Demo Streamlit\\gợi ý phim};
+  \draw[flow] (data) -- (train);
+  \draw[flow] (data.south) |- (test.west);
+  \draw[flow] (train) -- (model);
+  \draw[flow] (test) -- (eval);
+  \draw[flow] (model) -- (eval);
+  \draw[flow] (model.east) -- ++(.35,0) |- (demo.east);
+\end{tikzpicture}
+\caption{Quy trình huấn luyện, đánh giá và minh họa gợi ý cho một fold.}
+\label{fig:quy-trinh}
+\end{figure}
+
 \subsection{Môi trường triển khai}
 
 Môi trường thực nghiệm chính thức sử dụng Python 3.11.9 (64-bit) trên Windows 11 Pro 64-bit. Các thư viện được cố định phiên bản trong \texttt{requirements.txt}, bao gồm NumPy, pandas, SciPy, scikit-learn, PyYAML, Matplotlib, Streamlit, pytest và scikit-surprise. Danh sách phiên bản thực tế của môi trường chạy được lưu trong \texttt{project/results/official/pip\_freeze.txt}.
@@ -21,14 +47,16 @@ pip install -r requirements.txt
 
 \subsection{Quy trình chạy thực nghiệm}
 
-Dự án cung cấp hai bộ chạy chính là \texttt{run\_eval.py} và \texttt{run\_cold\_start.py}. Cấu hình sử dụng trong lần chạy chính thức là \texttt{project/configs/default.yaml}. Các lệnh được thực hiện từ thư mục gốc repository; \texttt{DATA\_DIR} cần được thay bằng đường dẫn thực tế tới thư mục MovieLens 100K đã giải nén.
+Dự án cung cấp hai bộ chạy chính là \texttt{run\_eval.py} và \texttt{run\_cold\_start.py}. Cấu hình sử dụng trong lần chạy chính thức là \texttt{project/configs/default.yaml}. Các lệnh dưới đây chạy trong PowerShell từ thư mục gốc repository. Thay đường dẫn ví dụ bằng thư mục MovieLens 100K thực tế. Kết quả kiểm tra được ghi vào một thư mục mới ngoài repository để không ghi đè CSV chính thức.
 
 Bộ chạy đánh giá thông thường thực hiện bảy mô hình trên năm folds: Popularity, Global Mean, User Mean, Content-Based, SVD, User-KNN và Item-KNN. Các mô-đun Content-Based, SVD và KNN được nạp để đăng ký mô hình trước khi chạy:
 
 \begin{verbatim}
-python project/src/run_eval.py --data-dir DATA_DIR `
+$data = "C:\path\to\ml-100k"
+$out = Join-Path $env:TEMP ("movielens-check-" + [guid]::NewGuid())
+python project/src/run_eval.py --data-dir "$data" `
   --config project/configs/default.yaml `
-  --output-dir project/results/official `
+  --output-dir "$out" `
   --model-module content_based --model-module svd `
   --model-module knn `
   --models popularity global_mean user_mean content_based svd user_knn item_knn
@@ -38,18 +66,18 @@ Thí nghiệm cold-start được thực hiện riêng:
 
 \begin{verbatim}
 $env:PYTHONIOENCODING = "utf-8"
-python project/src/run_cold_start.py --data-dir DATA_DIR `
-  --output-dir project/results/official
+python project/src/run_cold_start.py --data-dir "$data" `
+  --output-dir "$out"
 \end{verbatim}
 
-Thiết lập UTF-8 được sử dụng khi chuyển đầu ra của chương trình cold-start ra tệp log trên Windows nhằm tránh lỗi mã hóa tại phần tiêu đề tiếng Việt. Kết quả thực nghiệm được lưu dưới dạng CSV trong \texttt{project/results/official/}; thông tin về môi trường, lệnh chạy và quá trình thực nghiệm được ghi lại trong \texttt{RUN\_INFO.md}.
+Thiết lập UTF-8 được sử dụng khi chuyển đầu ra của chương trình cold-start ra tệp log trên Windows nhằm tránh lỗi mã hóa tại phần tiêu đề tiếng Việt. Kết quả chính thức đã lưu trong \texttt{project/results/official/}; thông tin về môi trường, lệnh chạy và quá trình thực nghiệm được ghi lại trong \texttt{RUN\_INFO.md}. Lần chạy kiểm tra ở trên ghi CSV vào thư mục riêng \texttt{\$out}.
 
 \subsection{Ứng dụng minh họa}
 
 Ứng dụng demo chính được triển khai bằng Streamlit tại \texttt{project/app/streamlit\_app.py}, với giao diện tiếng Việt. Sau khi cài đặt thư viện và chuẩn bị dữ liệu, ứng dụng có thể được khởi chạy từ thư mục gốc repository:
 
 \begin{verbatim}
-$env:ML100K_DIR = "DATA_DIR"
+$env:ML100K_DIR = "C:\path\to\ml-100k"
 streamlit run project/app/streamlit_app.py
 \end{verbatim}
 
@@ -65,8 +93,8 @@ Cấu hình thực nghiệm được lưu tập trung tại \texttt{project/conf
 python -m pytest -q -W error::RuntimeWarning -p no:cacheprovider project/tests
 \end{verbatim}
 
-Theo thông tin trong \texttt{project/results/official/RUN\_INFO.md}, bộ kiểm thử đạt 110 tests passed trước lần chạy thực nghiệm chính thức (commit \texttt{75aa583}). Theo báo cáo kiểm tra của Tài, bản \texttt{main} hiện tại có 123 tests và đều pass.
+Theo thông tin trong \texttt{project/results/official/RUN\_INFO.md}, bộ kiểm thử đạt 110 ca trước lần chạy thực nghiệm chính thức (commit \texttt{75aa583}). Số ca có thể thay đổi khi bộ kiểm thử được bổ sung ở các phiên bản sau; nhóm cung cấp lệnh ở trên để kiểm tra phiên bản đang sử dụng.
 
-Tài đã chạy lại toàn bộ thí nghiệm trên Python 3.12.10 với NumPy 2.5.4. Ở mức bảng tổng hợp, các cột chất lượng (RMSE, MAE, Precision@10 và các cột liên quan) khớp với kết quả chính thức trong sai số $10^{-9}$. Việc đối chiếu này chưa thay thế cho kiểm tra ở mức từng dự đoán hoặc từng bản ghi; các giới hạn liên quan được trình bày tại Mục~\ref{sec:gioi-han}.
+Nhóm đã chạy lại toàn bộ thí nghiệm trên Python 3.12.10 với NumPy 2.5.4. Ở mức bảng tổng hợp, các cột chất lượng (RMSE, MAE, Precision@10 và các cột liên quan) khớp với kết quả chính thức trong sai số $10^{-9}$. Việc đối chiếu này chưa thay thế cho kiểm tra ở mức từng dự đoán hoặc từng bản ghi; các giới hạn liên quan được trình bày tại Mục~\ref{sec:gioi-han}.
 
 Thời gian thực nghiệm được đo trên một máy và trong một lần chạy. Vì vậy, các số đo này chủ yếu phục vụ so sánh tương đối về bậc độ lớn giữa các mô hình, không nên được sử dụng để kết luận về những chênh lệch nhỏ hoặc so sánh trực tiếp giữa các lần chạy khác nhau. Việc lưu trữ cấu hình, phiên bản thư viện, dữ liệu kết quả và thông tin chạy giúp quá trình kiểm tra và tái tạo thực nghiệm minh bạch hơn.
