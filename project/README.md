@@ -28,14 +28,25 @@ Download MovieLens 100K locally. Do not commit the dataset. Use `u1` through `u5
 ## Setup
 
 <!-- BEGIN:SETUP -->
-Use Python 3.11.9 64-bit (the team's chosen version). Example on Windows: `py -3.11 -m venv .venv` (the `.venv/` folder is ignored by `.gitignore`). If the py launcher is not found, run the python.exe of Python 3.11.9 directly, e.g. `C:\Users\<your-name>\AppData\Local\Programs\Python\Python311\python.exe -m venv .venv`
+Use Python 3.11.9 64-bit (the team's chosen version). Run these commands in Windows PowerShell **from the repository root**, not from the `project/` folder. The `.venv/` folder is ignored by `.gitignore`.
 
-```bash
-python -m venv .venv
-# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-pytest -q project/tests
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m pytest -q project/tests
 ```
+
+If the `py` launcher is unavailable, replace the first command with the full path to Python 3.11.9, for example: `& 'C:\Users\<your-name>\AppData\Local\Programs\Python\Python311\python.exe' -m venv .venv`. Replace `<your-name>` with your Windows account name. If PowerShell blocks activation, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned` and retry the activation command.
+
+Set the dataset folder for this PowerShell session **before running the evaluation or demo**. Replace the example with the actual extracted folder that directly contains `u.item`, `u1.base` and the other fold files:
+
+```powershell
+$env:ML100K_DIR = "C:\Users\<your-name>\Downloads\ml-100k\ml-100k"
+Test-Path (Join-Path $env:ML100K_DIR "u1.base")
+```
+
+The check should print `True`. If it prints `False`, correct the folder path. Reopen a terminal and set the variable again when starting a new PowerShell session.
 <!-- END:SETUP -->
 
 ## Shared recommender API
@@ -84,8 +95,8 @@ The base class provides, identically for every method:
   - `similar_items`: `item_knn` returns the other training movies ordered by item–item similarity (ties by ascending movie ID) and raises `KeyError` for a movie not in the training fold; `user_knn` does not provide it (`NotImplementedError`).
 - Cold-start experiment (`src/run_cold_start.py`): selects `cold_start.n_users` users present in the training set of every fold listed in `folds` with `seed`, keeps `cold_start.ratings_kept` randomly sampled training ratings for each (other users unchanged), fits `popularity`, `content_based`, `user_knn`, and `item_knn` on that reduced fold, and reports Precision@`ranking.top_k` (relevant: test rating ≥ `ranking.relevance_threshold`) for selected users with at least one relevant test movie. All four models are required: if one is not registered or fails to build or fit, the script stops with the model name and cause (non-zero exit) and writes no CSV. Settings come from `configs/default.yaml` (or `--config`); results are written to `cold_start_results.csv` in the output directory:
 
-  ```bash
-  python project/src/run_cold_start.py --data-dir path/to/ml-100k --output-dir path/to/output
+  ```powershell
+  python project/src/run_cold_start.py --data-dir "$env:ML100K_DIR" --output-dir project/results/reproduced
   ```
 
 ## Evaluation and reproducibility
@@ -194,16 +205,9 @@ The primary demo is `app/streamlit_app.py` (Vietnamese interface; all data and m
 
 Models offered: `content_based`, `item_knn`, `popularity`, `svd`, `user_knn` (every registered model listed under `models:` in the config). The rating-only baselines `global_mean` and `user_mean` are hidden in the demo because their ranking scores are constant per user, so they do not produce a meaningful recommendation list; they remain in the evaluation runner. The similar-movies view is available for Content-Based, SVD, and Item-KNN; User-KNN and Popularity do not provide it. Ranking scores are on different scales per model and are not comparable across models.
 
-Run from the repository root in Windows PowerShell:
+After completing Setup above, run from the repository root in the same Windows PowerShell session:
 
 ```powershell
-py -3.11 -m venv .venv
-# If the py launcher is not installed, run the full path of Python 3.11.9 instead: & 'C:\Path\To\Python311\python.exe' -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-
-# MovieLens 100K unzipped outside the repository (see docs/EXTERNAL_RESOURCES.md)
-$env:ML100K_DIR = "data\ml-100k"
 streamlit run project/app/streamlit_app.py
 ```
 
