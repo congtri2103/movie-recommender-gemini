@@ -13,7 +13,7 @@
 \endhead
 Nguyễn Thế Tài & Khởi tạo repository, API recommender chung và tệp cấu hình; cài đặt Content-Based và SVD; demo Streamlit chính; tích hợp, rà soát các pull request, chạy kết quả chính thức; tổng hợp báo cáo (Mục 1, 2, 4.3.2, 4.3.3, 6.3, 7, 8, 9, 10, 11 và phụ lục; script vẽ biểu đồ báo cáo \texttt{report/make\_report\_figures.py}). \\
 Trần Thị Minh Sương & Nạp dữ liệu và các fold, baseline (Popularity, Global mean, User mean), các thước đo và runner đánh giá; bản demo dự phòng; rà soát pull request; các Mục 3, 4.1, 4.2, 4.3.1, 4.4 và 6.1 của báo cáo; chuẩn bị slide với sự hỗ trợ của AI. \\
-Nguyễn Thái An & User-KNN, Item-KNN và thí nghiệm cold-start; các Mục 4.3.4 và 6.2 của báo cáo. \\
+Nguyễn Thái An & User-KNN, Item-KNN và thí nghiệm cold-start; kiểm tra thành phần danh sách Top-10; rà soát kết quả và bảng trong PR \#18, \#19; các Mục 4.3.4 và 6.2 của báo cáo. \\
 Nguyễn Thị Hồng Ngọc & Ứng dụng Streamlit thay thế, tối ưu đường tính điểm xếp hạng của KNN, script tạo biểu đồ từ kết quả chính thức, tài liệu hướng dẫn chạy và tái tạo (README); Mục 5 của báo cáo. \\
 \bottomrule
 \end{longtable}
@@ -27,7 +27,7 @@ Nhóm dùng công cụ AI ở các việc sau; thông tin này khớp với \tex
   \item \textbf{Gemini (Google).} An dùng để hỗ trợ viết bản nháp User-KNN, Item-KNN và thí nghiệm cold-start (PR \#14), kiểm chứng số liệu khi rà soát PR \#18 và \#19, soạn các Mục 4.3.4 và 6.2, và viết script cùng kiểm thử kiểm tra thành phần danh sách Top-10 (\path{check_knn_list_composition.py}). An tự đối chiếu số liệu với \texttt{project/results/official/}, chạy kiểm thử và biên dịch lại báo cáo.
   \item \textbf{Codex/ChatGPT (OpenAI).} Sương dùng để hỗ trợ xử lý dữ liệu, baseline, rà soát và soạn phần báo cáo; Codex hỗ trợ ghép bản nháp cuối, thiết kế slide, đặt logo và kiểm tra bố cục. Ngọc dùng để hỗ trợ viết tài liệu hướng dẫn, script tạo biểu đồ, cập nhật ứng dụng Streamlit thay thế và tối ưu tính điểm KNN, theo khai báo của Ngọc trong \texttt{docs/AI\_USAGE.md}.
 \end{itemize}
-Cách kiểm tra đầu ra: theo \texttt{RUN\_INFO.md}, trước lần chạy chính thức bộ kiểm thử có 110 ca đạt; các phiên bản phát triển sau đó có thêm kiểm thử. Kết quả trên Python 3.11.9 được đối chiếu chính xác giữa hai lần chạy (1,383 ô chất lượng và chẩn đoán giống hệt); đường tính điểm nhanh của KNN được đối chiếu với phép ước lượng gốc của thư viện trên 64 ca. Bốn biểu đồ PNG trong README được tái tạo và đối chiếu theo từng điểm ảnh; năm biểu đồ PDF trong báo cáo được tạo riêng từ CSV chính thức. Các thay đổi và nội dung do AI hỗ trợ được rà soát, đối chiếu với mã nguồn và dữ liệu; quyết định cuối cùng thuộc trách nhiệm của nhóm. Mỗi thành viên cần xác nhận bản mô tả đóng góp và sử dụng AI trước khi nộp.
+Cách kiểm tra đầu ra: theo \texttt{RUN\_INFO.md}, trước lần chạy chính thức bộ kiểm thử có 110 ca đạt; các phiên bản phát triển sau đó có thêm kiểm thử. Kết quả trên Python 3.11.9 được đối chiếu chính xác giữa hai lần chạy (1,383 ô chất lượng và chẩn đoán giống hệt); đường tính điểm nhanh của KNN được đối chiếu với phép ước lượng gốc của thư viện trên 64 ca. Bốn biểu đồ PNG trong README được tái tạo và đối chiếu theo từng điểm ảnh; năm biểu đồ PDF trong báo cáo được tạo riêng từ CSV chính thức. Các thay đổi và nội dung do AI hỗ trợ được rà soát, đối chiếu với mã nguồn và dữ liệu; quyết định cuối cùng thuộc trách nhiệm của nhóm.
 
 \subsection{Tài nguyên bên ngoài}
 \begin{itemize}
