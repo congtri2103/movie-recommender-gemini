@@ -355,5 +355,6 @@ All plotted values are derived from the official benchmark results. See `project
 - [`docs/EXTERNAL_RESOURCES.md`](./docs/EXTERNAL_RESOURCES.md): dataset source and usage notes.
 - [`docs/CONTRIBUTIONS.md`](./docs/CONTRIBUTIONS.md): individual contributions and source acknowledgements.
 - [`docs/AI_USAGE.md`](./docs/AI_USAGE.md): AI tool usage and verification records.
+- Report: [`report/report.pdf`](./report/report.pdf); Slides: [`slides/slides.pdf`](./slides/slides.pdf).
 
 All new project changes should be submitted through individual Git branches and pull requests. Changes should not be committed directly to the `main` branch.
