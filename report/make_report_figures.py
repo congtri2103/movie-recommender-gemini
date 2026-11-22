@@ -125,7 +125,7 @@ def fig_precision(S):
 def fig_tradeoff(S):
     fig, ax = plt.subplots(figsize=(6.4, 3.4))
     pts = [m for m in LABEL if not isnan(S[m]["rmse_mean"])]
-    offs = {"svd": (6, 6), "item_knn": (-6, 8), "user_knn": (8, -13), "content_based": (6, 6),
+    offs = {"svd": (6, 6), "item_knn": (6, 8), "user_knn": (-8, -13), "content_based": (6, 6),
             "user_mean": (6, 6), "global_mean": (6, 6)}
     for m in pts:
         x, y = S[m]["rmse_mean"], S[m]["precision_at_k_mean"]

@@ -93,6 +93,8 @@ Cấu hình thực nghiệm được lưu tập trung tại \texttt{project/conf
 python -m pytest -q -W error::RuntimeWarning -p no:cacheprovider project/tests
 \end{verbatim}
 
-Theo thông tin trong \texttt{project/results/official/RUN\_INFO.md}, bộ kiểm thử đạt 110 tests passed trước lần chạy thực nghiệm chính thức. Kết quả của lần chạy sau được đối chiếu chính xác với lần chạy trước: 980 ô trong \texttt{baseline\_per\_fold.csv}, 378 ô trong \texttt{baseline\_summary.csv} và 25 ô trong \texttt{cold\_start\_results.csv} đều giống hệt. Các khác biệt giữa hai lần chạy chỉ nằm ở những chỉ số thời gian.
+Theo thông tin trong \texttt{project/results/official/RUN\_INFO.md}, bộ kiểm thử đạt 110 tests passed trước lần chạy thực nghiệm chính thức (commit \texttt{75aa583}). Theo báo cáo kiểm tra của Tài, bản \texttt{main} hiện tại có 123 tests và đều pass.
+
+Tài đã chạy lại toàn bộ thí nghiệm trên Python 3.12.10 với NumPy 2.5.4. Ở mức bảng tổng hợp, các cột chất lượng (RMSE, MAE, Precision@10 và các cột liên quan) khớp với kết quả chính thức trong sai số $10^{-9}$. Việc đối chiếu này chưa thay thế cho kiểm tra ở mức từng dự đoán hoặc từng bản ghi; các giới hạn liên quan được trình bày tại Mục~\ref{sec:gioi-han}.
 
 Thời gian thực nghiệm được đo trên một máy và trong một lần chạy. Vì vậy, các số đo này chủ yếu phục vụ so sánh tương đối về bậc độ lớn giữa các mô hình, không nên được sử dụng để kết luận về những chênh lệch nhỏ hoặc so sánh trực tiếp giữa các lần chạy khác nhau. Việc lưu trữ cấu hình, phiên bản thư viện, dữ liệu kết quả và thông tin chạy giúp quá trình kiểm tra và tái tạo thực nghiệm minh bạch hơn.
