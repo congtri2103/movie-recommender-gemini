@@ -168,6 +168,7 @@ On Windows PowerShell, run the following commands from the repository root:
 
 ```powershell
 py -3.11 -m venv .venv
+# If the py launcher is not installed, run the full path of Python 3.11.9 instead: & 'C:\Path\To\Python311\python.exe' -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
