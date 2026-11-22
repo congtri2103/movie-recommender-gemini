@@ -5,9 +5,8 @@ by the project, including their versions or access dates where relevant.
 
 | Resource | Source | Version or access date | Use and notes |
 | --- | --- | --- | --- |
-| MovieLens 100K | https://grouplens.org/datasets/movielens/100k/ |  | Download locally; do not commit dataset files. Follow the dataset's usage conditions. |
+| MovieLens 100K | https://grouplens.org/datasets/movielens/100k/ | Downloaded 2026-11-15 (creation time of ml-100k.zip on the founder's machine); ml-100k.zip, 4,924,029 bytes, MD5 0E33842E24A9C977BE4E0107933C0723 | Download locally; do not commit dataset files. Follow the dataset's usage conditions. |
 | Python | https://www.python.org/downloads/release/python-3119/ | 3.11.9 (64-bit) | Dùng chung cho cả nhóm. |
-
 | scikit-surprise | https://surpriselib.com/ | 1.1.5 | KNN and SVD. |
 | scikit-learn | https://scikit-learn.org/ | 1.9.1 | TF-IDF and model utilities. |
 | NumPy | https://numpy.org/ | 2.4.6 | Numerical arrays. |
