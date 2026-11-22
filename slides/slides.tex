@@ -168,6 +168,7 @@
   \[
      \mathbf p_u=\operatorname{norm}\left(\sum_{i\in I_u}(r_{ui}-3)\mathbf v_i\right).
   \]
+  {\scriptsize \(r_{ui}\): điểm user \(u\) chấm phim \(i\); \(\mathbf v_i\): vector thể loại phim.}
   \item Điểm trên 3 tăng, điểm dưới 3 giảm đóng góp của phim vào hồ sơ.
   \item Điểm xếp hạng là cosine giữa hồ sơ \(\mathbf p_u\) và phim ứng viên \(\mathbf v_j\).
   \item Nếu tổng hồ sơ bằng không, dùng tổng vector phim đã đánh giá làm dự phòng.
@@ -184,6 +185,7 @@
   \[
   \hat r_{ui}=\mu+b_u+b_i+\mathbf q_i^\top\mathbf p_u.
   \]
+  {\scriptsize \(\mu\): điểm trung bình; \(b\): độ lệch; \(\mathbf p,\mathbf q\): đặc trưng ẩn.}
   \item Cấu hình cố định: 100 nhân tố, 20 epoch, seed 42.
   \item Dự đoán rating được giới hạn về 1--5; xếp hạng dùng điểm trước khi giới hạn.
 \end{itemize}
@@ -280,20 +282,48 @@ Với \(n\) rating test, \(r_j\) là điểm thật và \(\hat r_j\) là điểm
 
 \begin{frame}{Kết quả: Precision@10}
 \centering
-\includegraphics[width=.99\linewidth,height=.64\textheight,keepaspectratio]{fig_precision.pdf}
+\begin{tabular}{lc}
+\toprule
+\textbf{Mô hình} & \textbf{Precision@10} \\
+\midrule
+\textbf{Popularity} & \textbf{0.1568} \\
+SVD & 0.0909 \\
+Content-Based & 0.0380 \\
+Item-KNN & 0.0019 \\
+User-KNN & 0.0004 \\
+\bottomrule
+\end{tabular}
 
-{\scriptsize Trung bình qua 5 fold; cao hơn tốt hơn. Nguồn: \texttt{baseline\_summary.csv}.}
+\vspace{2mm}
+{\small Trung bình trên user đủ điều kiện, sau đó lấy trung bình 5 fold.}
 
-\textbf{Popularity cao nhất: 0.1568.}
+\begin{block}{Kết quả}
+Popularity có Precision@10 cao nhất; không có RMSE/MAE.
+\end{block}
+{\scriptsize Hai baseline trung bình không hiển thị vì xếp theo mã phim khi hòa điểm.}
+
+{\scriptsize Nguồn: \texttt{baseline\_summary.csv}; cao hơn tốt hơn.}
 \end{frame}
 
 \begin{frame}{Kết quả: RMSE và MAE}
 \centering
-\includegraphics[width=.99\linewidth,height=.64\textheight,keepaspectratio]{fig_sai_so.pdf}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Mô hình} & \textbf{RMSE} & \textbf{MAE} \\
+\midrule
+\textbf{SVD} & \textbf{0.9378} & \textbf{0.7395} \\
+Item-KNN & 0.9427 & 0.7408 \\
+User-KNN & 0.9561 & 0.7552 \\
+Content-Based & 1.0335 & 0.8230 \\
+User Mean & 1.0437 & 0.8362 \\
+Global Mean & 1.1256 & 0.9447 \\
+\bottomrule
+\end{tabular}
 
-{\scriptsize Trung bình qua 5 fold; thấp hơn tốt hơn. Popularity không dự đoán rating.}
+\vspace{2mm}
+{\small SVD thấp nhất trong lần chạy này; chênh lệch với Item-KNN nhỏ.}
 
-\textbf{SVD có sai số thấp nhất trong các mô hình dự đoán điểm.}
+{\scriptsize Trung bình 5 fold; thấp hơn tốt hơn. Nguồn: \texttt{baseline\_summary.csv}.}
 \end{frame}
 
 \begin{frame}{Diễn giải kết quả chính}
@@ -356,13 +386,25 @@ Tỷ lệ & 88.0\% & 85.8\% & 0.0\% & 25.0\%\\
 
 \begin{frame}{Thời gian tính toán}
 \centering
-\includegraphics[width=.99\linewidth,height=.62\textheight,keepaspectratio]{fig_thoi_gian.pdf}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Mô hình} & \textbf{Huấn luyện (ms)} & \textbf{Gợi ý (ms)} \\
+\midrule
+Popularity & 36.9 & 0.46 \\
+Content-Based & 127.2 & 0.61 \\
+SVD & 803.7 & 1.29 \\
+User-KNN & 1,171.1 & 95.07 \\
+Item-KNN & 1,644.8 & 95.58 \\
+\bottomrule
+\end{tabular}
 
-\begin{itemize}
-  \item Đo riêng thời gian huấn luyện và độ trễ gợi ý sau khi huấn luyện.
-  \item Đơn vị: mili giây (ms); trục log cho thấy khác biệt theo bậc độ lớn.
-  \item Đo trên một máy, một lần chạy: chỉ so sánh bậc độ lớn.
-\end{itemize}
+\vspace{3mm}
+{\small Độ trễ: trung vị các lượt gợi ý trong từng fold, rồi lấy trung bình 5 fold.}
+
+\begin{block}{Cách đọc}
+KNN chậm hơn đáng kể khi gợi ý trong phép đo này; thời gian phụ thuộc máy.
+\end{block}
+{\scriptsize Nguồn: \texttt{baseline\_summary.csv}; đo trên một máy.}
 \end{frame}
 
 \begin{frame}{Demo Streamlit}
