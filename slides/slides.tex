@@ -45,6 +45,7 @@
 \date{2026}
 \begin{document}
 \talk{Tài}
+
 \begin{frame}[plain]
   \vspace{4mm}
   {\color{husred}\large VNU-HUS MAT1206E: Nhập môn Trí tuệ Nhân tạo}
@@ -63,21 +64,21 @@
 
 \begin{frame}{Nội dung}
 \begin{enumerate}
-  \item Bài toán và phương pháp Content-Based, SVD
-  \item User-KNN, Item-KNN và cold-start
-  \item Dữ liệu, giao thức và kết quả đánh giá
+  \item Bài toán, dữ liệu và cách chia train/test
+  \item Các phương pháp và thước đo đánh giá
+  \item Kết quả chính, cold-start và phân tích KNN
   \item Demo, giới hạn và kết luận
 \end{enumerate}
 \vspace{4mm}
 \begin{block}{Câu hỏi xuyên suốt}
-  Một mô hình dự đoán điểm tốt có luôn tạo danh sách gợi ý Top-10 tốt?
+  Đoán đúng số sao người dùng sẽ chấm có đồng nghĩa với gợi ý đúng những phim họ thích?
 \end{block}
 \end{frame}
 
 \begin{frame}{Bài toán và mục tiêu}
 \begin{itemize}
   \item \textbf{Bài toán:} gợi ý phim phù hợp từ lịch sử đánh giá và thông tin phim.
-  \item \textbf{Đầu vào:} rating người dùng--phim và 19 cờ thể loại.
+  \item \textbf{Đầu vào:} lượt đánh giá của người dùng và thể loại phim.
   \item \textbf{Đầu ra:} danh sách tối đa 10 phim chưa được người dùng chấm trong tập train.
   \item \textbf{Mục tiêu:} so sánh Popularity, Content-Based, User-KNN, Item-KNN và SVD.
   \item Hai baseline điểm trung bình được dùng làm mốc dự đoán rating.
@@ -86,7 +87,7 @@
 \begin{tikzpicture}[every node/.style={font=\scriptsize,align=center},node distance=5mm]
   \node[draw=husred,rounded corners,fill=husgold,minimum width=25mm,minimum height=9mm] (history) {Lịch sử đánh giá};
   \node[draw=husred,rounded corners,fill=husgold,right=of history,minimum width=25mm,minimum height=9mm] (model) {Mô hình gợi ý};
-  \node[draw=husred,rounded corners,fill=husgold,right=of model,minimum width=25mm,minimum height=9mm] (list) {Danh sách\\phim mới};
+  \node[draw=husred,rounded corners,fill=husgold,right=of model,minimum width=25mm,minimum height=9mm] (list) {Phim chưa\\được đánh giá};
   \draw[->,husred,thick] (history)--(model);
   \draw[->,husred,thick] (model)--(list);
 \end{tikzpicture}
@@ -107,123 +108,19 @@
 \end{tikzpicture}
 \vspace{7mm}
 \begin{itemize}
-  \item Mỗi mô hình được tạo mới và fit trên tập train của từng fold.
-  \item Test dùng để đo kết quả; không dùng để học hoặc chọn tham số.
+  \item Train: dữ liệu để huấn luyện; mô hình được tạo mới ở mỗi fold.
+  \item Test: dữ liệu để đánh giá; không dùng để học hoặc chọn tham số.
   \item Kết quả và cấu hình được lưu để nhóm kiểm tra, tái tạo.
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Content-Based: đặc trưng và hồ sơ người dùng}
-\begin{itemize}
-  \item Phim được biểu diễn bằng vector TF-IDF từ \textbf{19 cờ thể loại}.
-  \item Hồ sơ người dùng được tạo từ các phim đã chấm trong train:
-  \[
-     \mathbf p_u=\operatorname{norm}\left(\sum_{i\in I_u}(r_{ui}-3)\mathbf v_i\right).
-  \]
-  \item Điểm xếp hạng là cosine giữa hồ sơ \(\mathbf p_u\) và phim ứng viên \(\mathbf v_j\).
-  \item Nếu tổng hồ sơ bằng zero, dùng tổng vector phim đã đánh giá làm dự phòng.
-\end{itemize}
-\begin{block}{Hai đường tính}
-  Xếp hạng bằng cosine; dự đoán rating dùng phép tính riêng từ các phim đã chấm tương tự.
-\end{block}
-\end{frame}
-
-\begin{frame}{SVD: đặc trưng ẩn từ đánh giá}
-\begin{itemize}
-  \item SVD có độ lệch học vector ẩn cho người dùng và phim từ rating train.
-  \item Ước lượng điểm kết hợp trung bình chung, độ lệch và tương tác vector:
-  \[
-  \hat r_{ui}=\mu+b_u+b_i+\mathbf q_i^\top\mathbf p_u.
-  \]
-  \item Cấu hình cố định: 100 nhân tố, 20 epoch, seed 42.
-  \item \texttt{predict} giới hạn về thang 1--5; xếp hạng dùng điểm thô.
-\end{itemize}
-{\scriptsize Nguồn: cấu hình và mã SVD trong \texttt{project/}.}
-\end{frame}
-
-\talk{An}
-\begin{frame}{User-KNN và Item-KNN}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{.49\textwidth}
-  {\color{husred}\large User-KNN}
-  \begin{itemize}
-    \item So sánh người dùng theo các rating đã có.
-    \item Dùng đánh giá của các người dùng tương tự để ước lượng.
-  \end{itemize}
-\end{column}
-\begin{column}{.49\textwidth}
-  {\color{husred}\large Item-KNN}
-  \begin{itemize}
-    \item So sánh các phim theo rating của người dùng.
-    \item Dùng các phim tương tự đã được người dùng đánh giá.
-  \end{itemize}
-\end{column}
-\end{columns}
-\vspace{3mm}
-\begin{block}{Cấu hình chung}
-KNNWithMeans, cosine, \(k=40\), \(min\_k=1\); chỉ học trên train.
-\end{block}
-\end{frame}
-
-\begin{frame}{KNN: từ dự đoán điểm đến gợi ý}
-\begin{itemize}
-  \item Dự đoán dựa trên trung bình và độ lệch rating của các láng giềng có tương đồng dương.
-  \item User hoặc phim chưa có biểu diễn trong train: dùng fallback chung.
-  \item Fallback: trung bình user trong train; nếu user chưa có, dùng trung bình toàn cục.
-  \item Dự đoán rating được giới hạn về 1--5; điểm xếp hạng giữ \alert{giá trị thô}.
-  \item Điểm bằng nhau được sắp theo mã phim tăng dần.
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Cold-start: lịch sử đánh giá hạn chế}
-\begin{enumerate}
-  \item Chọn cố định 50 người dùng có mặt trong train của các fold.
-  \item Giữ ngẫu nhiên 5 rating train cho mỗi người, với seed 42.
-  \item Huấn luyện Popularity, Content-Based, User-KNN và Item-KNN trên train đã rút gọn.
-  \item Đánh giá Precision@10 cho người được chọn có phim liên quan trong test.
-\end{enumerate}
-\begin{block}{Chú ý}
-  Mỗi fold chỉ có 28--47 người dùng được chọn đủ điều kiện tính chỉ số.
-\end{block}
-\end{frame}
-
-\begin{frame}{Kết quả cold-start}
-\centering
-\includegraphics[width=.97\linewidth,height=.61\textheight,keepaspectratio]{fig_cold_start.pdf}
-
-{\scriptsize Nguồn: \texttt{project/results/official/cold\_start\_results.csv}.}
-\begin{itemize}
-  \item Popularity có Precision@10 trung bình cao nhất trong phép thử này.
-  \item SVD không nằm trong thí nghiệm cold-start đã lưu.
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Quan sát thành phần danh sách KNN}
-\begin{itemize}
-  \item Khảo sát bổ sung trên \textbf{train fold 1}: 50 user, 500 vị trí Top-10 mỗi mô hình.
-  \item Tỷ lệ vị trí là phim có không quá 5 rating train:
-\end{itemize}
-\begin{center}
-\begin{tabular}{lcc}
-\toprule
-Mô hình & User-KNN & Item-KNN\\
-\midrule
-Tỷ lệ & 88.0\% & 85.8\%\\
-\bottomrule
-\end{tabular}
-\end{center}
-\begin{block}{Cách diễn giải}
-  Đây là quan sát mô tả, \alert{chưa chứng minh nguyên nhân} Precision@10 thấp.
-\end{block}
-{\scriptsize Nguồn: \texttt{check\_knn\_list\_composition.py}; không dùng test cho phép mô tả này.}
-\end{frame}
-
 \talk{Sương}
+
 \begin{frame}{MovieLens 100K: dữ liệu}
 \begin{itemize}
-  \item 100,000 rating, 943 người dùng và 1,682 phim trong bộ dữ liệu.
-  \item Mỗi rating: \texttt{user\_id}, \texttt{movie\_id}, điểm 1--5 và timestamp.
-  \item \texttt{u.item} chứa tên phim và 19 cờ thể loại; không có trường keywords riêng.
+  \item 100,000 lượt đánh giá, 943 người dùng và 1,682 phim.
+  \item Mỗi lượt đánh giá gồm mã người dùng, mã phim, điểm 1--5 và thời điểm.
+  \item \texttt{u.item} chứa tên phim và 19 cột thể loại; không có trường từ khóa riêng.
   \item Các mã là định danh, không coi là đại lượng số liên tục.
 \end{itemize}
 \begin{block}{Vì sao chọn?}
@@ -262,6 +159,74 @@ Tỷ lệ & 88.0\% & 85.8\%\\
 \end{block}
 \end{frame}
 
+\talk{Tài}
+
+\begin{frame}{Content-Based: đặc trưng và hồ sơ người dùng}
+\begin{itemize}
+  \item Phim được biểu diễn bằng vector TF-IDF từ \textbf{19 cờ thể loại}.
+  \item Hồ sơ người dùng được tạo từ các phim đã chấm trong train:
+  \[
+     \mathbf p_u=\operatorname{norm}\left(\sum_{i\in I_u}(r_{ui}-3)\mathbf v_i\right).
+  \]
+  \item Điểm trên 3 tăng, điểm dưới 3 giảm đóng góp của phim vào hồ sơ.
+  \item Điểm xếp hạng là cosine giữa hồ sơ \(\mathbf p_u\) và phim ứng viên \(\mathbf v_j\).
+  \item Nếu tổng hồ sơ bằng không, dùng tổng vector phim đã đánh giá làm dự phòng.
+\end{itemize}
+\begin{block}{Hai đường tính}
+  Xếp hạng bằng cosine; dự đoán rating dùng phép tính riêng từ các phim đã chấm tương tự.
+\end{block}
+\end{frame}
+
+\begin{frame}{SVD: đặc trưng ẩn từ đánh giá}
+\begin{itemize}
+  \item SVD học đặc trưng ẩn của người dùng và phim, kết hợp độ lệch điểm.
+  \item Ước lượng điểm kết hợp trung bình chung, độ lệch và tương tác vector:
+  \[
+  \hat r_{ui}=\mu+b_u+b_i+\mathbf q_i^\top\mathbf p_u.
+  \]
+  \item Cấu hình cố định: 100 nhân tố, 20 epoch, seed 42.
+  \item Dự đoán rating được giới hạn về 1--5; xếp hạng dùng điểm trước khi giới hạn.
+\end{itemize}
+{\scriptsize Nguồn: cấu hình và mã SVD trong \texttt{project/}.}
+\end{frame}
+
+\talk{An}
+
+\begin{frame}{User-KNN và Item-KNN}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.49\textwidth}
+  {\color{husred}\large User-KNN}
+  \begin{itemize}
+    \item So sánh người dùng theo các rating đã có.
+    \item Dùng đánh giá của các người dùng tương tự để ước lượng.
+  \end{itemize}
+\end{column}
+\begin{column}{.49\textwidth}
+  {\color{husred}\large Item-KNN}
+  \begin{itemize}
+    \item So sánh các phim theo rating của người dùng.
+    \item Dùng các phim tương tự đã được người dùng đánh giá.
+  \end{itemize}
+\end{column}
+\end{columns}
+\vspace{3mm}
+\begin{block}{Cấu hình chung}
+KNNWithMeans, cosine: tối đa \(k=40\) láng giềng, tối thiểu \(k_{\min}=1\); học trên train.
+\end{block}
+\end{frame}
+
+\begin{frame}{KNN: từ dự đoán điểm đến gợi ý}
+\begin{itemize}
+  \item Dự đoán dựa trên trung bình và độ lệch rating của các láng giềng có tương đồng dương.
+  \item Chưa có thông tin phù hợp trong train: dùng \textbf{điểm dự phòng}.
+  \item Dự phòng: điểm trung bình user; nếu user mới, dùng trung bình toàn tập train.
+  \item Dự đoán giới hạn về 1--5; xếp hạng dùng \alert{điểm trước khi giới hạn}.
+  \item Điểm bằng nhau được sắp theo mã phim tăng dần.
+\end{itemize}
+\end{frame}
+
+\talk{Sương}
+
 \begin{frame}{Baseline: mốc so sánh đơn giản}
 \begin{itemize}
   \item \textbf{Popularity}: xếp theo số rating của phim trong train; không dự đoán điểm.
@@ -281,7 +246,8 @@ Với \(n\) rating test, \(r_j\) là điểm thật và \(\hat r_j\) là điểm
 \mathrm{RMSE}=\sqrt{\frac{1}{n}\sum_{j=1}^n(r_j-\hat r_j)^2}.
 \]
 \begin{itemize}
-  \item Cả hai chỉ số \textbf{càng nhỏ càng tốt}; RMSE phạt sai số lớn mạnh hơn.
+  \item Ví dụ: điểm thật 5, dự đoán 4 thì sai 1 điểm.
+  \item Cả hai chỉ số \textbf{càng nhỏ càng tốt}; RMSE nhạy hơn với sai số lớn.
   \item Áp dụng cho mô hình dự đoán điểm; Popularity không có RMSE/MAE.
   \item Giá trị báo cáo là trung bình và độ lệch chuẩn qua 5 fold.
 \end{itemize}
@@ -317,6 +283,8 @@ Với \(n\) rating test, \(r_j\) là điểm thật và \(\hat r_j\) là điểm
 \includegraphics[width=.99\linewidth,height=.64\textheight,keepaspectratio]{fig_precision.pdf}
 
 {\scriptsize Trung bình qua 5 fold; cao hơn tốt hơn. Nguồn: \texttt{baseline\_summary.csv}.}
+
+\textbf{Popularity cao nhất: 0.1568.}
 \end{frame}
 
 \begin{frame}{Kết quả: RMSE và MAE}
@@ -324,6 +292,8 @@ Với \(n\) rating test, \(r_j\) là điểm thật và \(\hat r_j\) là điểm
 \includegraphics[width=.99\linewidth,height=.64\textheight,keepaspectratio]{fig_sai_so.pdf}
 
 {\scriptsize Trung bình qua 5 fold; thấp hơn tốt hơn. Popularity không dự đoán rating.}
+
+\textbf{SVD có sai số thấp nhất trong các mô hình dự đoán điểm.}
 \end{frame}
 
 \begin{frame}{Diễn giải kết quả chính}
@@ -335,13 +305,62 @@ Với \(n\) rating test, \(r_j\) là điểm thật và \(\hat r_j\) là điểm
 \end{itemize}
 \end{frame}
 
+\talk{An}
+
+\begin{frame}{Cold-start: lịch sử đánh giá hạn chế}
+\begin{enumerate}
+  \item Chọn cố định 50 người dùng có mặt trong train của các fold.
+  \item Giữ ngẫu nhiên 5 rating train cho mỗi người, với seed 42.
+  \item Giữ nguyên dữ liệu train của các người dùng còn lại.
+  \item Huấn luyện Popularity, Content-Based, User-KNN và Item-KNN trên train đã rút gọn.
+  \item Đánh giá Precision@10 cho người được chọn có phim liên quan trong test.
+\end{enumerate}
+\begin{block}{Chú ý}
+  Mỗi fold chỉ có 28--47 người dùng được chọn đủ điều kiện tính chỉ số.
+\end{block}
+\end{frame}
+
+\begin{frame}{Kết quả cold-start}
+\centering
+\includegraphics[width=.97\linewidth,height=.61\textheight,keepaspectratio]{fig_cold_start.pdf}
+
+{\scriptsize Nguồn: \texttt{project/results/official/cold\_start\_results.csv}.}
+\begin{itemize}
+  \item Popularity có Precision@10 trung bình cao nhất trong phép thử này.
+  \item SVD không nằm trong thí nghiệm cold-start đã lưu.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Quan sát thành phần danh sách KNN}
+\begin{itemize}
+  \item Khảo sát bổ sung trên \textbf{train fold 1}: 50 user, 500 vị trí Top-10 mỗi mô hình.
+  \item Tỷ lệ vị trí là phim có không quá 5 rating train:
+\end{itemize}
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+Mô hình / danh mục & User-KNN & Item-KNN & SVD & Fold 1\\
+\midrule
+Tỷ lệ & 88.0\% & 85.8\% & 0.0\% & 25.0\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+{\scriptsize Fold 1: tỷ lệ phim hiếm trong danh mục có đánh giá; các cột mô hình là tỷ lệ vị trí gợi ý.}
+\begin{block}{Cách diễn giải}
+  Đây là quan sát mô tả, \alert{chưa chứng minh nguyên nhân} Precision@10 thấp.
+\end{block}
+{\scriptsize Nguồn: \texttt{check\_knn\_list\_composition.py}; không dùng test cho phép mô tả này.}
+\end{frame}
+
 \talk{Ngọc}
+
 \begin{frame}{Thời gian tính toán}
 \centering
 \includegraphics[width=.99\linewidth,height=.62\textheight,keepaspectratio]{fig_thoi_gian.pdf}
 
 \begin{itemize}
-  \item Đo riêng thời gian fit và độ trễ gợi ý sau fit.
+  \item Đo riêng thời gian huấn luyện và độ trễ gợi ý sau khi huấn luyện.
+  \item Đơn vị: mili giây (ms); trục log cho thấy khác biệt theo bậc độ lớn.
   \item Đo trên một máy, một lần chạy: chỉ so sánh bậc độ lớn.
 \end{itemize}
 \end{frame}
@@ -360,7 +379,8 @@ Với \(n\) rating test, \(r_j\) là điểm thật và \(\hat r_j\) là điểm
 
 \begin{frame}{Giới hạn và hướng phát triển}
 \begin{itemize}
-  \item Dữ liệu test thưa; phim không có bằng chứng liên quan được tính là không liên quan.
+  \item Dữ liệu thưa: phần lớn cặp người dùng--phim không có đánh giá.
+  \item Trong test, phim không có bằng chứng liên quan được tính là không liên quan.
   \item Một cấu hình và seed; chưa kiểm định thống kê hay đánh giá với người dùng thực.
   \item Quan sát về phim ít rating trong Top-10 KNN chưa chứng minh quan hệ nhân quả.
   \item Có thể thử nhiều seed, chọn tham số bằng validation và đánh giá thêm phản hồi thực.
@@ -384,6 +404,7 @@ Với \(n\) rating test, \(r_j\) là điểm thật và \(\hat r_j\) là điểm
 \begin{itemize}
   \item GroupLens Research, \textit{MovieLens 100K}: \url{https://grouplens.org/datasets/movielens/100k/}.
   \item F. M. Harper, J. A. Konstan (2015), \textit{The MovieLens Datasets: History and Context}.
+  \item N. Hug (2020), \textit{Surprise: A Python library for recommender systems}.
   \item Tài liệu scikit-surprise, scikit-learn và bài giảng học phần.
   \item Kết quả: \texttt{project/results/official/}, code chạy commit \texttt{75aa583}.
 \end{itemize}
