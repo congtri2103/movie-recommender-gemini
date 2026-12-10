@@ -75,9 +75,10 @@ if ($LASTEXITCODE -ne 0) { throw 'Cold-start thất bại; xem thông báo ở t
 
 ## 6. Đối chiếu với kết quả trong báo cáo
 
-Các file tham chiếu nằm trong `project/results/official/`. Lệnh sau so sánh từng dòng và cột, dùng sai số tuyệt đối `1e-9` cho số thực; các cột thời gian được bỏ qua vì phụ thuộc máy và lần chạy. Lệnh báo lỗi nếu thiếu file, thiếu cột hoặc số chất lượng/diagnostic không khớp:
+Các file tham chiếu nằm trong `project/results/official/`. Nếu mở cửa sổ PowerShell mới, quay lại thư mục gốc repo và kích hoạt `.venv` theo bước 2 trước khi tiếp tục. Lệnh sau đặt mã hóa UTF-8 cho phiên hiện tại, sau đó so sánh từng dòng và cột, dùng sai số tuyệt đối `1e-9` cho số thực; các cột thời gian được bỏ qua vì phụ thuộc máy và lần chạy. Lệnh báo lỗi nếu thiếu file, thiếu cột hoặc số chất lượng/diagnostic không khớp:
 
 ```powershell
+$env:PYTHONIOENCODING = 'utf-8'
 @'
 from pathlib import Path
 import pandas as pd
