@@ -7,6 +7,8 @@ PyYAML==6.0.3
 matplotlib==3.11.2
 streamlit==1.67.0
 pytest==8.4.2
+# Optional at runtime: the movie chatbot imports this only when a message is sent.
+openai==2.54.0
 
 # User-KNN / Item-KNN / SVD backend: scikit-surprise is preferred if it installs
 # cleanly (it needs a C compiler on some platforms and may lag behind NumPy 2).

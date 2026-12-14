@@ -13,6 +13,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import demo_utils  # noqa: E402
 from config import load_config  # noqa: E402
 from data import load_fold  # noqa: E402
+from chatbot import build_context  # noqa: E402
+from chatbot_ui import render_chatbot  # noqa: E402
 
 EXTERNAL_RESOURCES = "docs/EXTERNAL_RESOURCES.md"
 DATASET_URL = "https://grouplens.org/datasets/movielens/100k/"
@@ -71,6 +73,7 @@ if missing:
    hoặc nhập đường dẫn vào ô bên trái.
 """
     )
+    render_chatbot()
     st.stop()
 
 train, _, movies = get_fold(data_dir, fold)
@@ -89,6 +92,7 @@ try:
     model = get_model(data_dir, fold, name)
 except Exception as exc:  # show the model's error instead of a blank page
     st.error(f"Không huấn luyện được mô hình `{name}`: {type(exc).__name__}: {exc}")
+    render_chatbot()
     st.stop()
 
 threshold = float(config["ranking"]["relevance_threshold"])
@@ -134,3 +138,8 @@ if demo_utils.supports_similar_items(model):
         )
 else:
     st.caption(f"Mô hình `{name}` không hỗ trợ tìm phim tương tự; chọn Content-Based hoặc SVD để xem mục này.")
+
+render_chatbot(
+    build_context(history, recs, movies, model_name=name, fold=fold),
+    scope=(str(Path(data_dir).expanduser().resolve()), fold, name, user_id),
+)

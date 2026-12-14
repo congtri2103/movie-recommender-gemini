@@ -30,6 +30,9 @@ env/
 
 # Streamlit local secrets
 .streamlit/secrets.toml
+.env
+.env.*
+!.env.example
 
 # LaTeX build artifacts (keep the .tex sources and final PDFs)
 *.aux

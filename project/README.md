@@ -197,6 +197,31 @@ Execution times depend on the machine and the individual run. Use them primarily
 <!-- END:REPRODUCTION -->
 
 ## Demo
+
+### Chatbot Gemini (mới)
+
+Demo chính có mục **Trợ lý tư vấn phim**, gọi trực tiếp Google Gemini. Cài thư viện
+bằng `python -m pip install -r requirements.txt`, chạy demo rồi mở **Thiết lập
+chatbot** ở thanh bên để nhập **Gemini API key** từ Google AI Studio. Mặc định là
+`gemini-3.1-flash-lite`, dùng mức suy luận tối thiểu và tối đa 1.200 token đầu ra
+mỗi yêu cầu. Hạn mức miễn phí hoặc chi phí phụ thuộc dự án Google của bạn.
+
+Nút **Kiểm tra API key** đọc danh sách mô hình của Google, không tạo câu trả lời
+và không dùng token sinh văn bản. Nó xác nhận quyền truy cập danh sách mô hình;
+quota sinh văn bản và quyền dùng từng mô hình vẫn phụ thuộc dự án.
+
+Bạn cũng có thể sao chép `.streamlit/secrets.toml.example` thành
+`.streamlit/secrets.toml` ở thư mục gốc repo và điền `GEMINI_API_KEY`, tùy chọn
+`GEMINI_MODEL`; hoặc đặt các biến môi trường cùng tên. File secrets thật được Git
+bỏ qua. App không tự đọc `.env` và không dùng lại key OpenAI/OpenRouter. Sau khi
+nâng cấp, tải lại app và nhập key Gemini vào ô mới.
+
+Khi bạn gửi tin nhắn, lịch sử chat và tối đa 10 phim đánh giá cao / 10 phim gợi ý
+đang hiển thị được gửi đến Google để tư vấn. Chatbot vẫn dùng được khi chưa tải
+MovieLens. Hội thoại giữ trong phiên, có nút xóa và làm mới khi đổi người dùng,
+fold hoặc mô hình. Thư viện `openai` cung cấp HTTP client tương thích; đích gọi là
+`https://generativelanguage.googleapis.com/v1beta/openai/`.
+
 The primary demo is `app/streamlit_app.py` (Vietnamese interface; all data and model logic is in `src/demo_utils.py`). In the sidebar you choose the MovieLens data folder, a fold (u1–u5; the model is trained on that fold's `u{n}.base`), a model, and a user from that fold's training data. The app then shows:
 
 - the user's highly rated training movies (up to 10, rating ≥ `ranking.relevance_threshold` from `configs/default.yaml`);
